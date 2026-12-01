@@ -8,6 +8,7 @@
 
 #include <drivers/drv_hrt.h>
 #include <lib/perf/perf_counter.h>
+#include <lib/rl_tools/PolicyControlLog.hpp>
 
 #include <uORB/Publication.hpp>
 #include <uORB/Subscription.hpp>
@@ -137,6 +138,7 @@ private:
 	uORB::Subscription _delta_arm_state_sub{ORB_ID(delta_arm_state)};
 	uORB::SubscriptionCallbackWorkItem _vehicle_angular_velocity_sub{this, ORB_ID(vehicle_angular_velocity)};
 
+	PolicyControlLog _control_log{ORB_ID(uav_delta_control)};
 	uORB::Publication<actuator_motors_s> _actuator_motors_pub{ORB_ID(actuator_motors)};
 	uORB::Publication<uav_delta_input_s> _uav_delta_input_pub{ORB_ID(uav_delta_input)};
 	uORB::Publication<uav_delta_status_s> _uav_delta_status_pub{ORB_ID(uav_delta_status)};
@@ -189,11 +191,13 @@ private:
 
 	static constexpr TI CHECKPOINT_NAME_LENGTH = 100;
 	char checkpoint_name[CHECKPOINT_NAME_LENGTH] = "n/a";
+	int32_t _policy_slot{0};
 	uint32_t native_step_count{0};
 	uint32_t intermediate_step_count{0};
 
 	DEFINE_PARAMETERS(
 		(ParamInt<px4::params::IMU_GYRO_RATEMAX>) _param_imu_gyro_ratemax,
+		(ParamInt<px4::params::MC_UAVD_POLICY>) _param_mc_uavd_policy,
 		(ParamInt<px4::params::MC_UAVD_GYRO_HZ>) _param_mc_uavd_gyro_hz,
 		(ParamInt<px4::params::MC_UAVD_Q_MAXAGE>) _param_mc_uavd_q_maxage
 	)

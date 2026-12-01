@@ -567,6 +567,15 @@ bool Logger::initialize_topics()
 		for (int i = 0; i < logged_topics.subscriptions().count; ++i) {
 			const LoggedTopics::RequestedSubscription &sub = logged_topics.subscriptions().sub[i];
 			_subscriptions[i] = LoggerSubscription(sub.id, sub.interval_ms, sub.instance);
+
+			// A logger poll can cover several gyro-driven steps. Bound replay work to one queue per policy topic.
+			const bool policy_trace = sub.id == ORB_ID::uav_delta_control || sub.id == ORB_ID::raptor_control
+						  || sub.id == ORB_ID::uav_delta_input || sub.id == ORB_ID::raptor_input;
+
+			if (policy_trace && sub.interval_ms == 0) {
+				_subscriptions[i].max_updates_per_poll = _subscriptions[i].get_topic()->o_queue;
+			}
+
 			_subscriptions[i].subscribe();
 		}
 	}
@@ -767,7 +776,11 @@ void Logger::run()
 				 */
 				const bool try_to_subscribe = (sub_idx == next_subscribe_topic_index);
 
-				if (copy_if_updated(sub_idx, _msg_buffer + sizeof(ulog_message_data_s), try_to_subscribe)) {
+				for (uint8_t n = 0; n < sub.max_updates_per_poll; ++n) {
+					if (!copy_if_updated(sub_idx, _msg_buffer + sizeof(ulog_message_data_s), try_to_subscribe)) {
+						break;
+					}
+
 					// each message consists of a header followed by an orb data object
 					const size_t msg_size = sizeof(ulog_message_data_s) + sub.get_topic()->o_size_no_padding;
 					const uint16_t write_msg_size = static_cast<uint16_t>(msg_size - ULOG_MSG_HEADER_LEN);

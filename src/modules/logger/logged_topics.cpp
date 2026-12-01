@@ -237,6 +237,17 @@ void LoggedTopics::add_default_topics()
 	add_optional_topic("delta_arm_state");
 	add_optional_topic("uav_delta_input");
 	add_optional_topic("uav_delta_status", 10);
+#if defined(CONFIG_MODULES_MC_UAV_DELTA)
+	add_topic("uav_delta_control", 10);
+# if defined(CONFIG_DRIVERS_DXL_ARM)
+	add_topic("dxl_arm_status", 20);
+# endif
+#endif
+#if defined(CONFIG_MODULES_MC_RAPTOR)
+	add_topic("raptor_input", 10);
+	add_topic("raptor_status", 10);
+	add_topic("raptor_control", 10);
+#endif
 	add_optional_topic_multi("raptor_timing", 0, 8);
 	add_topic("actuator_servos", 100);
 	add_topic_multi("vehicle_thrust_setpoint", 20, 2);
@@ -307,6 +318,15 @@ void LoggedTopics::add_high_rate_topics()
 	add_topic("esc_status", 5);
 	add_topic("actuator_motors");
 	add_topic("actuator_outputs_debug");
+#if defined(CONFIG_MODULES_MC_UAV_DELTA) || defined(CONFIG_MODULES_MC_RAPTOR)
+	add_topic_multi("actuator_outputs", 0, 3);
+#endif
+#if defined(CONFIG_MODULES_MC_UAV_DELTA)
+	add_topic("uav_delta_control");
+#endif
+#if defined(CONFIG_MODULES_MC_RAPTOR)
+	add_topic("raptor_control");
+#endif
 	add_topic("actuator_servos");
 	add_topic_multi("vehicle_thrust_setpoint", 0, 2);
 	add_topic_multi("vehicle_torque_setpoint", 0, 2);

@@ -10,6 +10,7 @@
 
 #include <drivers/drv_hrt.h>
 #include <lib/perf/perf_counter.h>
+#include <lib/rl_tools/PolicyControlLog.hpp>
 
 #include <uORB/Publication.hpp>
 #include <uORB/PublicationMulti.hpp>
@@ -154,6 +155,7 @@ private:
 	uORB::Subscription _arming_check_request_sub{ORB_ID(arming_check_request)};
 	uORB::Subscription _vehicle_status_sub{ORB_ID(vehicle_status)};
 	uORB::SubscriptionCallbackWorkItem _vehicle_angular_velocity_sub{this, ORB_ID(vehicle_angular_velocity)};
+	PolicyControlLog _control_log{ORB_ID(raptor_control)};
 	uORB::Publication<actuator_motors_s> _actuator_motors_pub{ORB_ID(actuator_motors)};
 	uORB::PublicationMulti<raptor_timing_s> _raptor_timing_pub{ORB_ID(raptor_timing)};
 	uORB::Publication<raptor_status_s> _raptor_status_pub{ORB_ID(raptor_status)};

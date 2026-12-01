@@ -1,4 +1,5 @@
 #include "mc_uav_delta.hpp"
+#include "policy/bank.hpp"
 #undef OK
 
 #include <rl_tools/persist/backends/tar/operations_generic.h>
@@ -22,6 +23,7 @@ UavDelta::~UavDelta()
 
 void UavDelta::reset()
 {
+	_control_log.resetIntervals();
 	previous_trajectory_setpoint_stale = false;
 	timeout_message_sent = false;
 	native_step_count = 0;
@@ -58,24 +60,31 @@ bool UavDelta::test_policy(FILE *file, TI input_offset, TI output_offset)
 			rl_tools::Tensor<rl_tools::tensor::Specification<EXECUTOR_CONFIG::TYPE_POLICY::DEFAULT, TI,
 				 rl_tools::tensor::Shape<TI, 1, EXAMPLE_OUTPUT_SPEC::SHAPE::LAST>, false>> batch_output_target;
 
-			fseek(file, input_offset + (step_i * EXAMPLE_INPUT_SPEC::STRIDE::FIRST
-						    + batch_i * EXAMPLE_INPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_INPUT_SPEC::T), SEEK_SET);
-			fread(batch_input._data, sizeof(EXAMPLE_INPUT_SPEC::T), EXAMPLE_INPUT_SPEC::SHAPE::LAST, file);
-			fseek(file, output_offset + (step_i * EXAMPLE_OUTPUT_SPEC::STRIDE::FIRST
-						     + batch_i * EXAMPLE_OUTPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_OUTPUT_SPEC::T), SEEK_SET);
-			fread(batch_output_target._data, sizeof(EXAMPLE_OUTPUT_SPEC::T), EXAMPLE_OUTPUT_SPEC::SHAPE::LAST, file);
+			const TI input_position = input_offset + (step_i * EXAMPLE_INPUT_SPEC::STRIDE::FIRST
+						  + batch_i * EXAMPLE_INPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_INPUT_SPEC::T);
+			const TI output_position = output_offset + (step_i * EXAMPLE_OUTPUT_SPEC::STRIDE::FIRST
+						   + batch_i * EXAMPLE_OUTPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_OUTPUT_SPEC::T);
 
-			rl_tools::utils::assert_exit(device, !rl_tools::is_nan(device, batch_input), "input is nan");
+			if (fseek(file, input_position, SEEK_SET) != 0
+			    || fread(batch_input._data, sizeof(EXAMPLE_INPUT_SPEC::T), EXAMPLE_INPUT_SPEC::SHAPE::LAST, file) != EXAMPLE_INPUT_SPEC::SHAPE::LAST
+			    || fseek(file, output_position, SEEK_SET) != 0
+			    || fread(batch_output_target._data, sizeof(EXAMPLE_OUTPUT_SPEC::T), EXAMPLE_OUTPUT_SPEC::SHAPE::LAST, file) != EXAMPLE_OUTPUT_SPEC::SHAPE::LAST) {
+				PX4_ERR("Cannot read checkpoint test sequence");
+				return false;
+			}
+
+			if (rl_tools::is_nan(device, batch_input)) {
+				PX4_ERR("Invalid checkpoint test input");
+				return false;
+			}
+
 			rl_tools::evaluate_step(device, policy, batch_input, policy_state_test, test_output, buffers_test, rng, mode);
-			rl_tools::utils::assert_exit(device, !rl_tools::is_nan(device, test_output), "output is nan");
 
 			for (TI action_i = 0; action_i < POLICY_ACTION_DIM; ++action_i) {
 				accumulated_difference += rl_tools::math::abs(device.math,
 							  rl_tools::get(device, test_output, 0, action_i)
 							  - rl_tools::get(device, batch_output_target, 0, action_i));
 				++num_values;
-				rl_tools::utils::assert_exit(device, !rl_tools::math::is_nan(device.math, accumulated_difference),
-							     "output is nan");
 
 				if (batch_i == 0 && step_i == EXECUTOR_CONFIG::TEST_SEQUENCE_LENGTH_ACTUAL - 1) {
 					action.action[action_i] = rl_tools::get(device, test_output, 0, action_i);
@@ -93,7 +102,7 @@ bool UavDelta::test_policy(FILE *file, TI input_offset, TI output_offset)
 
 	constexpr float EPSILON = 1e-5f;
 
-	if (absolute_difference >= EPSILON) {
+	if (!PX4_ISFINITE(absolute_difference) || absolute_difference >= EPSILON) {
 		PX4_ERR("Checkpoint test failed with diff %.10f", (double)absolute_difference);
 		return false;
 	}
@@ -104,12 +113,16 @@ bool UavDelta::test_policy(FILE *file, TI input_offset, TI output_offset)
 
 bool UavDelta::init()
 {
-	if (!_vehicle_angular_velocity_sub.registerCallback()) {
-		PX4_ERR("vehicle_angular_velocity_sub callback registration failed");
+	_policy_slot = _param_mc_uavd_policy.get();
+	const auto *entry = policy_bank::lookup(_policy_slot);
+
+	if (entry == nullptr) {
+		PX4_ERR("Invalid MC_UAVD_POLICY: %ld", (long)_policy_slot);
 		return false;
 	}
 
-	const char *path = PX4_STORAGEDIR "/uav_delta/policy.tar";
+	char path[sizeof(PX4_STORAGEDIR "/uav_delta/bank_v1/") + sizeof(entry->filename)];
+	snprintf(path, sizeof(path), PX4_STORAGEDIR "/uav_delta/%s%s", _policy_slot == 0 ? "" : "bank_v1/", entry->filename);
 	struct stat st {};
 
 	if (stat(path, &st) != 0) {
@@ -121,6 +134,19 @@ bool UavDelta::init()
 
 	if (file == nullptr) {
 		PX4_ERR("Failed to open %s: %s", path, strerror(errno));
+		return false;
+	}
+
+	if (!_control_log.identifyCheckpoint(file)) {
+		PX4_ERR("Cannot read policy CRC: %s", path);
+		fclose(file);
+		return false;
+	}
+
+	if (_policy_slot != 0 && _control_log.checkpointCrc() != entry->crc32) {
+		PX4_ERR("Slot %ld CRC mismatch: expected %08lx, read %08lx", (long)_policy_slot,
+			(unsigned long)entry->crc32, (unsigned long)_control_log.checkpointCrc());
+		fclose(file);
 		return false;
 	}
 
@@ -155,28 +181,35 @@ bool UavDelta::init()
 	constexpr TI METADATA_BUFFER_SIZE = 256;
 	char metadata_buffer[METADATA_BUFFER_SIZE];
 	TI read_size = 0;
-	rl_tools::persist::backends::tar::get(device, reader_group.data, "actor/meta", metadata_buffer,
-					      METADATA_BUFFER_SIZE, read_size);
 	TI checkpoint_name_position = 0;
 	TI checkpoint_name_len = 0;
 
-	if (!rl_tools::persist::backends::tar::seek_in_metadata(device, metadata_buffer, METADATA_BUFFER_SIZE,
-			"checkpoint_name", checkpoint_name_position, checkpoint_name_len)) {
+	if (!rl_tools::persist::backends::tar::get(device, reader_group.data, "actor/meta", metadata_buffer,
+			METADATA_BUFFER_SIZE, read_size)
+	    || !rl_tools::persist::backends::tar::seek_in_metadata(device, metadata_buffer, read_size,
+			    "checkpoint_name", checkpoint_name_position, checkpoint_name_len) || checkpoint_name_len == 0) {
 		PX4_ERR("Failed to get checkpoint name from metadata");
 		fclose(file);
 		return false;
 	}
 
-	strncpy(checkpoint_name, metadata_buffer + checkpoint_name_position, CHECKPOINT_NAME_LENGTH - 1);
-	checkpoint_name[checkpoint_name_len < CHECKPOINT_NAME_LENGTH ? checkpoint_name_len : CHECKPOINT_NAME_LENGTH - 1] = '\0';
+	const TI name_len = math::min(checkpoint_name_len, CHECKPOINT_NAME_LENGTH - 1);
+	memcpy(checkpoint_name, metadata_buffer + checkpoint_name_position, name_len);
+	checkpoint_name[name_len] = '\0';
 	PX4_INFO("Policy loaded from file %s", path);
 
 	TI input_offset = 0;
 	TI input_size = 0;
 	TI output_offset = 0;
 	TI output_size = 0;
-	rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/input/data", input_offset, input_size);
-	rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/output/data", output_offset, output_size);
+	if (!rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/input/data", input_offset, input_size)
+	    || !rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/output/data", output_offset, output_size)
+	    || input_size < EXECUTOR_CONFIG::TEST_SEQUENCE_LENGTH_ACTUAL * mc_uav_delta::policy::example::input::SPEC::STRIDE::FIRST * sizeof(float)
+	    || output_size < EXECUTOR_CONFIG::TEST_SEQUENCE_LENGTH_ACTUAL * mc_uav_delta::policy::example::output::SPEC::STRIDE::FIRST * sizeof(float)) {
+		PX4_ERR("Missing or short policy test data");
+		fclose(file);
+		return false;
+	}
 
 	if (!test_policy(file, input_offset, output_offset)) {
 		fclose(file);
@@ -184,7 +217,8 @@ bool UavDelta::init()
 	}
 
 	fclose(file);
-	PX4_INFO("Checkpoint name: %s", checkpoint_name);
+	PX4_INFO("Policy slot %ld: %s, CRC %08lx", (long)_policy_slot, checkpoint_name,
+		 (unsigned long)_control_log.checkpointCrc());
 
 	int32_t gyro_rate = _param_mc_uavd_gyro_hz.get();
 
@@ -203,6 +237,13 @@ bool UavDelta::init()
 	PX4_INFO("Angular velocity rate=%d Hz, native GRU rate=%d Hz, ratio=%d", (int)gyro_rate,
 		 (int)POLICY_CONTROL_FREQUENCY_TRAINING, (int)executor.executor.force_sync_native);
 
+	reset();
+
+	if (!_vehicle_angular_velocity_sub.registerCallback()) {
+		PX4_ERR("vehicle_angular_velocity_sub callback registration failed");
+		return false;
+	}
+
 	register_ext_component_request_s request{};
 	request.timestamp = hrt_absolute_time();
 	strncpy(request.name, "UAV_DELTA", sizeof(request.name) - 1);
@@ -213,7 +254,6 @@ bool UavDelta::init()
 	request.request_offboard_setpoints = true;
 	_register_ext_component_request_pub.publish(request);
 
-	reset();
 	return true;
 }
 
@@ -279,6 +319,7 @@ void UavDelta::Run()
 		}
 	}
 
+	_control_log.beginCycle();
 	perf_count(_loop_interval_perf);
 	perf_begin(_loop_perf);
 	const hrt_abstime current_time = hrt_absolute_time();
@@ -374,6 +415,7 @@ void UavDelta::Run()
 					q_actual[i] = delta_arm_state.q_actual[i];
 				}
 
+				_control_log.setArmSample(delta_arm_state.timestamp_sample, delta_arm_state.sequence);
 				timestamp_last_delta_arm_state = current_time;
 				delta_stream_valid = true;
 
@@ -485,7 +527,9 @@ void UavDelta::Run()
 	auto observation = mc_uav_delta::buildPolicyObservation(state, target, previous_action, q_actual);
 	mc_uav_delta::PolicyAction action{};
 	const hrt_abstime nanoseconds = current_time * 1000;
+	const hrt_abstime inference_start = hrt_absolute_time();
 	auto executor_status = mc_uav_delta::control(device, executor, nanoseconds, policy, observation, action, rng);
+	const hrt_abstime inference_end = hrt_absolute_time();
 
 	if (!executor_status.OK) {
 		if (executor_status.TIMESTAMP_INVALID) {
@@ -545,9 +589,14 @@ void UavDelta::Run()
 	remapped.control[2] = actuator_motors.control[3];
 	remapped.control[3] = actuator_motors.control[1];
 
-	if (next_active) {
-		_actuator_motors_pub.publish(remapped);
+	uint64_t command_timestamp = 0;
+
+	if (next_active && _actuator_motors_pub.publish(remapped)) {
+		command_timestamp = remapped.timestamp;
 	}
+
+	_control_log.publish(current_time, _vehicle_angular_velocity.timestamp_sample, inference_start, inference_end,
+			     command_timestamp, next_active, executor_status, action.action, _vehicle_angular_velocity.xyz, _trajectory_setpoint.position);
 
 	finish();
 }
@@ -579,7 +628,8 @@ int UavDelta::print_status()
 {
 	perf_print_counter(_loop_perf);
 	perf_print_counter(_loop_interval_perf);
-	PX4_INFO_RAW("Checkpoint: %s\n", checkpoint_name);
+	PX4_INFO_RAW("Policy slot: %ld, Checkpoint: %s, CRC32: %08lx\n", (long)_policy_slot, checkpoint_name,
+		     (unsigned long)_control_log.checkpointCrc());
 	PX4_INFO_RAW("Native steps: %lu, intermediate steps: %lu\n", (unsigned long)native_step_count,
 		     (unsigned long)intermediate_step_count);
 	PX4_INFO_RAW("Delta sequence: %lu, valid: %s\n", (unsigned long)last_delta_sequence,

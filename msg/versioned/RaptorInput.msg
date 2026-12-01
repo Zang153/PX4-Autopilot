@@ -4,6 +4,7 @@
 # Having access to the exact inputs helps with debugging and post-hoc analysis.
 
 uint32 MESSAGE_VERSION = 0
+uint8 ORB_QUEUE_LENGTH = 4 # Buffer policy observations for full-rate logger replay
 
 uint64 timestamp # [us] Time since system start
 uint64 timestamp_sample # [us] Sampling timestamp of the data this control response is based on
