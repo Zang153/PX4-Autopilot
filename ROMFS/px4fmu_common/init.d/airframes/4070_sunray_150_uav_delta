@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# @name Sunray 150 UAV Delta down-90-arm test
+# @name Sunray 150 dual policy down-90-arm test
 #
 # @type Quadrotor x
 # @class Copter
@@ -9,6 +9,9 @@
 . ${R}etc/init.d/rc.mc_defaults
 
 param set-default DELTA_FAKE_EN 1
+param set-default MC_RAPTOR_ENABLE 1
+param set-default MC_RAPTOR_OFFB 0
+param set-default MC_RAPTOR_INTREF 0
 param set-default MC_UAVD_ENABLE 1
 param set-default MC_UAVD_GYRO_HZ 0
 
