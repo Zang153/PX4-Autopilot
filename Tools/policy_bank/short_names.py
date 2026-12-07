@@ -48,6 +48,8 @@ def _read_assignments(px4_root):
             raise ValueError(f"invalid discovered run id: {run_id}")
         if not isinstance(short_id, str) or not SHORT_ID_PATTERN.fullmatch(short_id):
             raise ValueError(f"invalid short id: {short_id}")
+        if "gazebo_review" in record and type(record["gazebo_review"]) is not bool:
+            raise ValueError(f"gazebo_review must be boolean for {short_id}")
         if run_id in run_ids:
             raise ValueError(f"duplicate run id: {run_id}")
         if short_id in short_ids:

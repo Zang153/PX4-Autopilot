@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from policy_bank.gazebo import generate_catalog
 from policy_bank.registry import import_state
 
 
@@ -208,6 +209,59 @@ def test_short_names_are_assigned_without_promoting_pending(tmp_path):
         "server-3d10b050_best",
         "server-3d10b050_final",
     ]
+
+
+def test_manual_gazebo_review_keeps_final90_pending_and_blocks_tar(tmp_path):
+    state = {
+        "runs": [{
+            "id": "server-318c5020",
+            "host": "PC2",
+            "status": "completed",
+            "config": {"hidden_dim": 32},
+            "checkpoints": {
+                "best": fixture_checkpoint("server-318c5020/best.pt"),
+                "final": fixture_checkpoint("server-318c5020/final.pt"),
+            },
+        }]
+    }
+    for checkpoint in state["runs"][0]["checkpoints"].values():
+        checkpoint["evaluations"] = []
+    run = state["runs"][0]
+    path = tmp_path / "policy_bank"
+    path.mkdir()
+    (path / "short_names.json").write_text(json.dumps({
+        "schema": "uav_delta_short_policy_names_v1",
+        "policies": [{
+            "run_id": run["id"],
+            "short_id": "S27",
+            "gazebo_review": True,
+            "checkpoints": {
+                role: run["checkpoints"][role]["sha256"]
+                for role in ("best", "final")
+            },
+        }],
+    }))
+
+    result = import_state(state, tmp_path)
+    manifest = json.loads((path / "manifest.json").read_text())
+
+    assert (result.total, result.validated, result.pending) == (2, 0, 2)
+    assert result.gazebo_ids == ["server-318c5020_best", "server-318c5020_final"]
+    for policy in manifest["policies"]:
+        assert policy["final90_status"] == "pending"
+        assert policy["gazebo_status"] == "manual_test"
+        assert policy["tar_status"] == "blocked"
+        assert policy["flight_eligible"] is False
+
+    workspace = tmp_path / "uav_ws"
+    entries = generate_catalog(path / "manifest.json", workspace)
+    assert len(entries) == 2
+    assert "Final90 pending" in entries[0].display_name
+    for entry in entries:
+        alias = entry.aliases[0]
+        link = workspace / "models/student_policies" / alias / f"{entry.id.rsplit('_', 1)[-1]}.pt"
+        assert link.is_symlink()
+        assert link.resolve() == tmp_path / "policy_bank/checkpoints/server-318c5020" / f"{entry.id.rsplit('_', 1)[-1]}.pt"
 
 
 def test_matching_local_mirrors_do_not_require_ssh(tmp_path):

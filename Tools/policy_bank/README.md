@@ -9,7 +9,7 @@
 当前工作台快照对应：
 
 - registry 52 份 checkpoint；45 份已有 Final90 记录，7 份 pending；另有 14 份非 hidden 32，不导入。
-- Gazebo catalog 只包含 45 份 validated checkpoint。
+- Gazebo catalog 包含 45 份 validated checkpoint 和 2 份 S27 manual_test checkpoint，共 47 份；manual_test 仍保持 Final90 pending。
 - `bank_v1` 共 50 个 tar：旧 42 个原字节保留，新 8 个使用槽位 43–50。
 - pending 为 `server-318c5020_{best,final}`、`s11_{best,final}`、`s12_{best,final}` 和 `p04_final`。其中后五份已经存在于旧 tar 库，但当前工作台没有可认可的 Final90 记录；保留旧包不代表补评完成，也不自动获得飞行资格。
 
@@ -80,7 +80,7 @@ POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 
 ## 短名分配
 
-工作台与 Gazebo 共用 `short_names.json` 中的持久分配。原 S02–S24 已全部占用，当前分配为 S25=`server-dc8042d1`、S26=`server-3d10b050`、S27=`server-318c5020`，下一个空闲编号为 S28。S27 只保留编号，Final90 未完成前不进入 Gazebo 或新 tar 槽位。后续新发现 run 按最大已用编号加一分配，支持 S100 以后，不因重复同步或 checkpoint 路径变化而重新编号。
+工作台与 Gazebo 共用 `short_names.json` 中的持久分配。原 S02–S24 已全部占用，当前分配为 S25=`server-dc8042d1`、S26=`server-3d10b050`、S27=`server-318c5020`，下一个空闲编号为 S28。S27 通过分配记录中的 `gazebo_review=true` 以 `manual_test` 状态加入 Gazebo，Final90 pending 保留，但不进入新 tar 槽位或飞行资格。后续新发现 run 按最大已用编号加一分配，支持 S100 以后，不因重复同步或 checkpoint 路径变化而重新编号。
 
 每项分配绑定 run ID 和 best/final SHA256。分配表的读取、编号计算和写入在同一文件锁临界区内完成，避免并发同步重复编号。同步会检查全部 completed run，包括其他 hidden；如果短名已属于另一训练，导入会失败而不是静默改名。工作台显示短名时仍保留原始 `server-<hash>`，用于详情和日志关联。
 
@@ -92,7 +92,7 @@ POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 | `s08_best` | `s0_best` |
 | `server-dc8042d1_best` / `server-dc8042d1_final` | `s25_best` / `s25_final` |
 | `server-3d10b050_best` / `server-3d10b050_final` | `s26_best` / `s26_final` |
-| `server-318c5020_best` / `server-318c5020_final` | `s27_best` / `s27_final`（pending，仅保留） |
+| `server-318c5020_best` / `server-318c5020_final` | `s27_best` / `s27_final`（manual_test，Final90 pending） |
 
 `p04_final` 当前 pending，因此 `c100_final` 也不能选择。旧 S18/S19 不再指向新的 hidden 32 权重。长训练 ID 若生成 tar 且没有合适的短别名，需显式分配唯一短别名以满足固件文件名长度限制。Gazebo 短名与 SD 文件名、slot 是不同命名空间；本命名调整不修改既有 tar 或上传状态。
 

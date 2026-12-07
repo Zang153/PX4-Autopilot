@@ -38,7 +38,7 @@ def generate_catalog(
     active_paths = {
         workspace / "models/student_policies" / value["id"] / f"{value['role']}.pt"
         for value in manifest["policies"]
-        if value["final90_status"] == "validated" and value["gazebo_status"] == "ready"
+        if value["gazebo_status"] in ("ready", "manual_test")
     }
     stale = []
     for entry in previous:
@@ -55,7 +55,7 @@ def generate_catalog(
     entries = []
     entry_checkpoints = {}
     for value in manifest["policies"]:
-        if value["final90_status"] != "validated" or value["gazebo_status"] != "ready":
+        if value["gazebo_status"] not in ("ready", "manual_test"):
             continue
         policy_id = value["id"]
         role = value["role"]

@@ -95,15 +95,19 @@ def _entry(run, role, checkpoint, destination, local_host, source_resolver, mirr
     validated = bool(evaluations)
     package = checkpoint.get("package") or deployments.get(sha256) or {}
     short_id = short_names.get(run_id, {}).get("short_id")
+    manual_review = bool(short_names.get(run_id, {}).get("gazebo_review"))
     aliases = list(ALIASES.get(policy_id, []))
     if short_id is not None:
         aliases.append(f"{short_id.lower()}_{role}")
     display_id = short_id or ALIASES.get(policy_id, [run_id])[0]
+    display_name = f"{display_id.upper()} {role.capitalize()} 25D"
+    if not validated and manual_review:
+        display_name += " · Final90 pending"
     return {
         "id": policy_id,
         "run_id": run_id,
         "role": role,
-        "display_name": f"{display_id.upper()} {role.capitalize()} 25D",
+        "display_name": display_name,
         "short_id": short_id,
         "backend": "raw3_h32",
         "checkpoint": relative,
@@ -139,7 +143,7 @@ def _entry(run, role, checkpoint, destination, local_host, source_resolver, mirr
             }
             for evaluation in evaluations
         ],
-        "gazebo_status": "ready" if validated else "pending",
+        "gazebo_status": "ready" if validated else ("manual_test" if manual_review else "pending"),
         "tar_status": "banked" if package else ("pending" if validated else "blocked"),
         "tar_slot": package.get("slot"),
         "tar_package_id": package.get("package_id"),
@@ -223,7 +227,11 @@ def import_state(state, px4_root, local_host="PC2", source_resolver=None, mirror
         validated=validated,
         pending=len(entries) - validated,
         out_of_scope=out_of_scope,
-        gazebo_ids=[entry["id"] for entry in entries if entry["gazebo_status"] == "ready"],
+        gazebo_ids=[
+            entry["id"]
+            for entry in entries
+            if entry["gazebo_status"] in ("ready", "manual_test")
+        ],
         tar_slots=sorted(
             entry["tar_slot"] for entry in entries if entry["tar_slot"] is not None
         ),

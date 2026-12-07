@@ -7,12 +7,12 @@
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-318c5020/best.pt",
-      "display_name": "S27 Best 25D",
+      "display_name": "S27 Best 25D · Final90 pending",
       "enabled": true,
       "final90_evidence": [],
       "final90_status": "pending",
       "flight_eligible": false,
-      "gazebo_status": "pending",
+      "gazebo_status": "manual_test",
       "id": "server-318c5020_best",
       "profiles": [
         "all"
@@ -90,12 +90,12 @@
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-318c5020/final.pt",
-      "display_name": "S27 Final 25D",
+      "display_name": "S27 Final 25D · Final90 pending",
       "enabled": true,
       "final90_evidence": [],
       "final90_status": "pending",
       "flight_eligible": false,
-      "gazebo_status": "pending",
+      "gazebo_status": "manual_test",
       "id": "server-318c5020_final",
       "profiles": [
         "all"

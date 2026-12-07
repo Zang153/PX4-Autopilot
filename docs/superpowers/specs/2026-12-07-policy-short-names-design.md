@@ -36,9 +36,9 @@
 |---|---|---|---|
 | S25 | `server-dc8042d1` | 32 | validated，可进入 Gazebo |
 | S26 | `server-3d10b050` | 32 | validated，可进入 Gazebo |
-| S27 | `server-318c5020` | 32 | pending，只保留编号 |
+| S27 | `server-318c5020` | 32 | Final90 pending，经用户批准以 manual_test 加入 Gazebo |
 
-S27 的分配不表示完成 Final90，也不能让 `s27_best/final` 进入 Gazebo 或新 tar slot。下一条未分配的新发现 run 从 S28 开始。
+S27 的分配不表示完成 Final90。分配记录中的 `gazebo_review=true` 明确允许 best/final 以 `manual_test` 状态进入 Gazebo，同时保留 Final90 pending、禁止新 tar slot 和 flight eligibility。下一条未分配的新发现 run 从 S28 开始。
 
 ## 持久化分配表
 
@@ -67,7 +67,7 @@ S27 的分配不表示完成 Final90，也不能让 `s27_best/final` 进入 Gaze
 
 - `server-dc8042d1_best/final` 的 Gazebo alias 改为 `s25_best/final`。
 - `server-3d10b050_best/final` 的 Gazebo alias 改为 `s26_best/final`。
-- `server-318c5020_best/final` 在 registry 中保留 `s27_best/final` 作为未来别名，但 pending 时不得生成到 Gazebo catalog。
+- `server-318c5020_best/final` 使用分配记录中的 `gazebo_review=true` 生成 `s27_best/final` manual_test 条目；显示名称保留 Final90 pending，其他未获手动批准的 pending 仍不得生成到 Gazebo catalog。
 - 删除会误导为其他 hidden 权重的 `models/student_policies/s18_*`、`s19_*` 兼容链接，新增指向同一 canonical checkpoint 的 `s25_*`、`s26_*` 相对符号链接。
 - `controller s18_best`、`controller s19_best` 不再选择新 hidden 32 权重。用户改用 `controller s25_best`、`controller s26_best`。
 - canonical `server-dc8042d1_best` 等 ID 仍可用于脚本和审计，但不要求日常手动输入。
@@ -93,7 +93,7 @@ S27 的分配不表示完成 Final90，也不能让 `s27_best/final` 进入 Gaze
 
 - 用完整 S02–S24 fixture 证明下一编号为 S25，已有 S25–S27 后下一编号为 S28。
 - 验证分配持久化、SHA 绑定、重复/冲突拒绝和 pending 不进入 Gazebo。
-- 验证 S18/S19 不再选择新权重，S25/S26 canonicalize、reset 和视频路径正确。
+- 验证 S18/S19 不再选择新权重，S25/S26 canonicalize、reset 和视频路径正确；S27 的 manual_test 条目可切换但仍保持 Final90 pending 和 tar blocked。
 - 验证工作台显示短名且原 run ID/日志关联不变。
-- 验证 registry 52、validated 45、pending 7、Gazebo 45、tar 50 不变；旧 42 个 tar 字节不变，SD 文件与 slot 不变。
+- 验证 registry 52、validated 45、pending 7、Gazebo 47（45 validated+2 manual_test）、tar 50；旧 42 个 tar 字节不变，SD 文件与 slot 不变。
 - 完成相关单测、Ruff、ROS 构建和回归测试，不启动 Gazebo 或留下相关后台进程。

@@ -49,7 +49,7 @@ def test_next_short_id_uses_dashboard_and_allocations(tmp_path):
     assert next_short_id(naming_state(), tmp_path) == "S28"
 ```
 
-Cover S02–S24 occupancy, best/final SHA binding, duplicate run/short IDs, conflict with a workbench S25, atomic idempotence, and pending S27 remaining excluded from Gazebo.
+Cover S02–S24 occupancy, best/final SHA binding, duplicate run/short IDs, conflict with a workbench S25, atomic idempotence, concurrent assignment locking, and pending S27 remaining excluded unless `gazebo_review=true`.
 
 - [x] **Step 2: Run tests and confirm failure**
 
@@ -77,7 +77,7 @@ Run the same command; expect all allocation and collision tests to pass.
 
 - [x] **Step 1: Add failing identity tests**
 
-Assert that `server-dc8042d1_best` has alias `s25_best`, `server-3d10b050_best` has `s26_best`, and pending `server-318c5020_best` has only the reserved `s27_best` alias and `gazebo_status=pending`. Assert that `controller s25_best` canonicalizes to `server-dc8042d1_best`, `controller s26_best` to `server-3d10b050_best`, and S18/S19/S27 are rejected.
+Assert that `server-dc8042d1_best` has alias `s25_best`, `server-3d10b050_best` has `s26_best`, and `server-318c5020_best` has alias `s27_best` with `gazebo_status=manual_test` only when `gazebo_review=true`. Assert that `controller s25_best` canonicalizes to `server-dc8042d1_best`, `controller s26_best` to `server-3d10b050_best`, and S27 best/final canonicalize to `server-318c5020_best/final`. S18/S19 are rejected.
 
 - [x] **Step 2: Run tests and confirm old aliases fail**
 
@@ -89,11 +89,11 @@ Replace the S18/S19 static aliases with `s25/s26/s27` from `short_names.json`. P
 
 - [x] **Step 4: Migrate generated links and catalog**
 
-Run `policy_bank.sync` on the current state. Remove only the four obsolete `s18_*`/`s19_*` links after their canonical targets are SHA-verified. Create `s25_*`/`s26_*` relative links. Do not create S27 catalog entries while pending. Do not alter `policy_bank/bank_v1` or `policy_bank/sd_manifest.json`.
+Run `policy_bank.sync` on the current state. Remove only the four obsolete `s18_*`/`s19_*` links after their canonical targets are SHA-verified. Create `s25_*`/`s26_*` relative links. With `gazebo_review=true`, create S27 manual_test entries and links while preserving Final90 pending and tar blocked. Do not alter `policy_bank/bank_v1` or `policy_bank/sd_manifest.json`.
 
 - [x] **Step 5: Verify registry and Gazebo behavior**
 
-Assert registry 52, validated 45, pending 7, Gazebo 45 and tar 50. Instantiate one host without spinning: all 45 runtimes dormant, inference count zero, S25/S26 selection canonical, S18/S19/S27 rejected.
+Assert registry 52, validated 45, pending 7, Gazebo 47 and tar 50. Instantiate one host without spinning: all 47 runtimes dormant, inference count zero, S25/S26/S27 selection canonical, S18/S19 and unapproved pending policies rejected.
 
 ## Task 3: Dashboard short-name display
 
