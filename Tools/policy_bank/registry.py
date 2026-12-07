@@ -12,6 +12,8 @@ from pathlib import Path
 from uav_policy_control.c100_policy import C100_OBSERVATION_SPEC
 from uav_policy_control.policy_cli import _verify_checkpoint
 
+from .short_names import allocate_short_names
+
 SCHEMA = "uav_raw3_h32_policy_registry_v1"
 ROTOR = "raptor_crazyflie_flu_v1"
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
@@ -20,10 +22,6 @@ ALIASES = {
     "p04_best": ["c100_best"],
     "p04_final": ["c100_final"],
     "s08_best": ["s0_best"],
-    "server-dc8042d1_best": ["s18_best"],
-    "server-dc8042d1_final": ["s18_final"],
-    "server-3d10b050_best": ["s19_best"],
-    "server-3d10b050_final": ["s19_final"],
 }
 
 
@@ -54,7 +52,7 @@ def _copy_source(source_host, source_path, destination, local_host, source_resol
     )
 
 
-def _entry(run, role, checkpoint, destination, local_host, source_resolver, mirrors, deployments):
+def _entry(run, role, checkpoint, destination, local_host, source_resolver, mirrors, deployments, short_names):
     run_id = run["id"].lower()
     policy_id = f"{run_id}_{role}"
     if not ID_PATTERN.fullmatch(policy_id):
@@ -96,19 +94,24 @@ def _entry(run, role, checkpoint, destination, local_host, source_resolver, mirr
         raise ValueError(f"final90 checkpoint sha256 mismatch for {policy_id}")
     validated = bool(evaluations)
     package = checkpoint.get("package") or deployments.get(sha256) or {}
-    display_id = ALIASES.get(policy_id, [run_id])[0]
+    short_id = short_names.get(run_id, {}).get("short_id")
+    aliases = list(ALIASES.get(policy_id, []))
+    if short_id is not None:
+        aliases.append(f"{short_id.lower()}_{role}")
+    display_id = short_id or ALIASES.get(policy_id, [run_id])[0]
     return {
         "id": policy_id,
         "run_id": run_id,
         "role": role,
         "display_name": f"{display_id.upper()} {role.capitalize()} 25D",
+        "short_id": short_id,
         "backend": "raw3_h32",
         "checkpoint": relative,
         "sha256": sha256,
         "airframe": "mujoco_uav_delta",
         "enabled": True,
         "profiles": ["all"],
-        "aliases": ALIASES.get(policy_id, []),
+        "aliases": aliases,
         "source": {
             "source_host": source_host,
             "source_path": source_path,
@@ -146,6 +149,7 @@ def _entry(run, role, checkpoint, destination, local_host, source_resolver, mirr
 
 def import_state(state, px4_root, local_host="PC2", source_resolver=None, mirror_catalog=None):
     root = Path(px4_root).expanduser().resolve()
+    short_names = allocate_short_names(state, root)
     deployments = {}
     sd_manifest = root / "policy_bank/sd_manifest.json"
     if sd_manifest.exists():
@@ -189,15 +193,22 @@ def import_state(state, px4_root, local_host="PC2", source_resolver=None, mirror
             entries.append(
                 _entry(
                     run, role, checkpoint, destination, local_host,
-                    source_resolver, mirrors, deployments,
+                    source_resolver, mirrors, deployments, short_names,
                 )
             )
             identifiers.add(policy_id)
             hashes.add(checkpoint["sha256"])
+    reserved_ids = {
+        f"{run['id'].lower()}_{role}"
+        for run in state.get("runs", [])
+        if run.get("status") == "completed"
+        for role in ("best", "final")
+        if role in run.get("checkpoints", {})
+    }
     controller_names = set()
     for entry in entries:
         for name in (entry["id"], *entry["aliases"]):
-            if name in controller_names:
+            if name in controller_names or (name in reserved_ids and name != entry["id"]):
                 raise ValueError(f"duplicate policy alias: {name}")
             controller_names.add(name)
     manifest = {"schema": SCHEMA, "policies": entries}

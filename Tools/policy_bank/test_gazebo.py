@@ -54,6 +54,9 @@ def test_generate_catalog_links_only_validated_registry_entries(tmp_path):
     assert not os.path.isabs(os.readlink(checkpoint))
     assert legacy.is_symlink()
     assert legacy.resolve() == px4_root / "policy_bank/checkpoints/s02/best.pt"
+    alias_link = workspace / "models/student_policies/legacy_s02_best/best.pt"
+    assert alias_link.is_symlink()
+    assert alias_link.resolve() == px4_root / "policy_bank/checkpoints/s02/best.pt"
     loaded = load_catalog(catalog_path)
     assert select_policies(loaded, "legacy_s02_best") == loaded
     assert select_policies(loaded, "s03_final") == ()

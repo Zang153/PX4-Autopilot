@@ -12,7 +12,7 @@ from policy_bank.export import (
     render_firmware_index,
 )
 from policy_bank.registry import import_state
-from policy_bank.test_registry import fixture_state
+from policy_bank.test_registry import fixture_checkpoint, fixture_state
 
 
 def snapshot(root):
@@ -120,11 +120,17 @@ def test_long_run_id_fails_before_publish_and_alias_allows_retry(tmp_path):
     (firmware / "module.yaml").write_text((source / "module.yaml").read_text())
     state = {
         "runs": [{
-            "id": "server-318c5020",
+            "id": "server-verylongtrainingid",
             "host": "PC2",
             "status": "completed",
             "config": {"hidden_dim": 32},
-            "checkpoints": {"best": fixture_state()["runs"][0]["checkpoints"]["best"]},
+            "checkpoints": {
+                "best": fixture_state()["runs"][0]["checkpoints"]["best"],
+                "final": {
+                    **fixture_checkpoint("s02/final.pt"),
+                    "evaluations": [],
+                },
+            },
         }],
         "bank": {"rows": []},
     }
@@ -140,7 +146,7 @@ def test_long_run_id_fails_before_publish_and_alias_allows_retry(tmp_path):
     manifest["policies"][0]["aliases"] = ["s20_best"]
     manifest_path.write_text(json.dumps(manifest))
     result = export_bank(px4_root, state, update_firmware=True)
-    assert result.exported == ["server-318c5020_best"]
+    assert result.exported == ["server-verylongtrainingid_best"]
     assert (bank / "bank_v1/S20_best.tar").is_file()
     assert not list(bank.glob(".export-*"))
 

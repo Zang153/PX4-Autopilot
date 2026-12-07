@@ -53,6 +53,7 @@ def generate_catalog(
         stale.append((source, checkpoint))
 
     entries = []
+    entry_checkpoints = {}
     for value in manifest["policies"]:
         if value["final90_status"] != "validated" or value["gazebo_status"] != "ready":
             continue
@@ -61,6 +62,7 @@ def generate_catalog(
         if role not in ("best", "final"):
             raise ValueError(f"unsupported policy role: {role}")
         checkpoint = (px4_root / value["checkpoint"]).resolve()
+        entry_checkpoints[policy_id] = checkpoint
         sha256 = _sha256(checkpoint)
         if sha256 != value["sha256"]:
             raise ValueError(f"registry checkpoint sha256 mismatch for {policy_id}")
@@ -93,6 +95,22 @@ def generate_catalog(
             source=source,
             verification=value["verification"],
         ))
+    for entry in entries:
+        checkpoint = entry_checkpoints[entry.id]
+        for alias in entry.aliases:
+            destination = (
+                workspace / "models/student_policies" / alias / Path(entry.checkpoint).name
+            )
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            link_target = os.path.relpath(checkpoint, destination.parent)
+            if destination.is_symlink() and os.readlink(destination) == link_target:
+                continue
+            if destination.exists() and _sha256(destination) != entry.sha256:
+                raise ValueError(f"workspace checkpoint differs for {alias}")
+            temporary = destination.with_suffix(".pt.tmp")
+            temporary.unlink(missing_ok=True)
+            os.symlink(link_target, temporary)
+            os.replace(temporary, destination)
     for source, checkpoint in stale:
         link_target = os.path.relpath(checkpoint.resolve(), source.parent)
         if source.is_symlink() and os.readlink(source) == link_target:

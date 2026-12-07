@@ -2,10 +2,12 @@
   "policies": [
     {
       "airframe": "mujoco_uav_delta",
-      "aliases": [],
+      "aliases": [
+        "s27_best"
+      ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-318c5020/best.pt",
-      "display_name": "SERVER-318C5020 Best 25D",
+      "display_name": "S27 Best 25D",
       "enabled": true,
       "final90_evidence": [],
       "final90_status": "pending",
@@ -18,6 +20,7 @@
       "role": "best",
       "run_id": "server-318c5020",
       "sha256": "92da4f93c95f03d994ecac7f93cb51a9045c960a69ebfcfd5693247ab85d67ab",
+      "short_id": "S27",
       "source": {
         "epochs": 500,
         "role": "best",
@@ -82,10 +85,12 @@
     },
     {
       "airframe": "mujoco_uav_delta",
-      "aliases": [],
+      "aliases": [
+        "s27_final"
+      ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-318c5020/final.pt",
-      "display_name": "SERVER-318C5020 Final 25D",
+      "display_name": "S27 Final 25D",
       "enabled": true,
       "final90_evidence": [],
       "final90_status": "pending",
@@ -98,6 +103,7 @@
       "role": "final",
       "run_id": "server-318c5020",
       "sha256": "1554376e66a82ac66b084079b33c5feb768c5561ac74029b4e813469b5ea6ff1",
+      "short_id": "S27",
       "source": {
         "epochs": 500,
         "role": "final",
@@ -163,11 +169,11 @@
     {
       "airframe": "mujoco_uav_delta",
       "aliases": [
-        "s18_best"
+        "s25_best"
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-dc8042d1/best.pt",
-      "display_name": "S18_BEST Best 25D",
+      "display_name": "S25 Best 25D",
       "enabled": true,
       "final90_evidence": [
         {
@@ -188,6 +194,7 @@
       "role": "best",
       "run_id": "server-dc8042d1",
       "sha256": "18b0674eba3587550a26364a4048e6032fce328b7ef52c3200fc7dd0c0691a57",
+      "short_id": "S25",
       "source": {
         "epochs": 500,
         "role": "best",
@@ -253,11 +260,11 @@
     {
       "airframe": "mujoco_uav_delta",
       "aliases": [
-        "s18_final"
+        "s25_final"
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-dc8042d1/final.pt",
-      "display_name": "S18_FINAL Final 25D",
+      "display_name": "S25 Final 25D",
       "enabled": true,
       "final90_evidence": [
         {
@@ -278,6 +285,7 @@
       "role": "final",
       "run_id": "server-dc8042d1",
       "sha256": "b9f5106c1f7d759f9b18fc35a56c539187a0284aee618b55f8dc26eb980165fe",
+      "short_id": "S25",
       "source": {
         "epochs": 500,
         "role": "final",
@@ -343,11 +351,11 @@
     {
       "airframe": "mujoco_uav_delta",
       "aliases": [
-        "s19_best"
+        "s26_best"
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-3d10b050/best.pt",
-      "display_name": "S19_BEST Best 25D",
+      "display_name": "S26 Best 25D",
       "enabled": true,
       "final90_evidence": [
         {
@@ -368,6 +376,7 @@
       "role": "best",
       "run_id": "server-3d10b050",
       "sha256": "289aabeb8ed31f55c24e39c593d1a8c36dc4f92102d48b72ed0470a104429836",
+      "short_id": "S26",
       "source": {
         "epochs": 500,
         "role": "best",
@@ -433,11 +442,11 @@
     {
       "airframe": "mujoco_uav_delta",
       "aliases": [
-        "s19_final"
+        "s26_final"
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-3d10b050/final.pt",
-      "display_name": "S19_FINAL Final 25D",
+      "display_name": "S26 Final 25D",
       "enabled": true,
       "final90_evidence": [
         {
@@ -458,6 +467,7 @@
       "role": "final",
       "run_id": "server-3d10b050",
       "sha256": "2a66da0d9b2183e550a5f174e36a541a15d45e7f9bc377eff2d9e85f54ff4424",
+      "short_id": "S26",
       "source": {
         "epochs": 500,
         "role": "final",
@@ -546,6 +556,7 @@
       "role": "best",
       "run_id": "c01",
       "sha256": "db6efdedf1d16ee0c0f01f88bcb4527557a651e91cac723946049a0ebe738003",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -634,6 +645,7 @@
       "role": "final",
       "run_id": "c01",
       "sha256": "54e40c8c30773d626f7416018b447ea9554a068a380a20b377a776162d8b4ddd",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -722,6 +734,7 @@
       "role": "best",
       "run_id": "p06",
       "sha256": "3bff18588468970ac7020cd6d987094d97d7a0dfb603429fefa15d7286c858c3",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -810,6 +823,7 @@
       "role": "final",
       "run_id": "p06",
       "sha256": "3a6790ee0e8fe574633f7a002a05d29badeda43b6aba445f36ef92649c758cb1",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -898,6 +912,7 @@
       "role": "best",
       "run_id": "p05",
       "sha256": "06929221397eed2af2f37bbbd6a97ec3bcfaf07a73701a414b872552665651cf",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -986,6 +1001,7 @@
       "role": "final",
       "run_id": "p05",
       "sha256": "d687c95b8a78dfa523e8abc9df48911624ac34714f85b8a7f3045d0344d57b42",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -1074,6 +1090,7 @@
       "role": "best",
       "run_id": "s17",
       "sha256": "e5f4bc5ad32e70c9c538a00d663619e88e26a7b165552a77059548814f90f1a1",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -1162,6 +1179,7 @@
       "role": "final",
       "run_id": "s17",
       "sha256": "f9a3f438f0e588b8e08058e065aa4d56856a4b3cc17e13664a80235d1520acd6",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -1250,6 +1268,7 @@
       "role": "best",
       "run_id": "s16",
       "sha256": "3471e54966d0d5a653accc20a96600c2d27da99cfa8c0bade3cb97b474c5c53d",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -1338,6 +1357,7 @@
       "role": "final",
       "run_id": "s16",
       "sha256": "4bb30aabe06153529585de2d071a1f5bb6e3cdbc8bf0ddebbf98d5da6b6f2f9b",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -1426,6 +1446,7 @@
       "role": "best",
       "run_id": "s15",
       "sha256": "647089c356938dbffb6938c8987b3e352e48f229798512318638d0ccdf040a6a",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -1514,6 +1535,7 @@
       "role": "final",
       "run_id": "s15",
       "sha256": "33f8d8dcf68eef7fdcad3e7525adf719ca938f4c7c6f561c1e3a47597a205721",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -1602,6 +1624,7 @@
       "role": "best",
       "run_id": "s14",
       "sha256": "e6ca7672669af9524e9cb2f7fe1350a742af64202beca7344e23617f16dd2d29",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -1690,6 +1713,7 @@
       "role": "final",
       "run_id": "s14",
       "sha256": "55f047cb395052c9d5432d9a723c772636f251b2a8df095691afcb0f7ca6a111",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -1778,6 +1802,7 @@
       "role": "best",
       "run_id": "s13",
       "sha256": "f44abc8f68c01cf2d4496d0206bf3fef96f6dfe34c9583dfd5a77e75b4202491",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -1866,6 +1891,7 @@
       "role": "final",
       "run_id": "s13",
       "sha256": "cdad2194c5acf26892193aaed776b1708610ebb0eff6a6c78b13b1f8ca1eddbb",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -1946,6 +1972,7 @@
       "role": "best",
       "run_id": "s12",
       "sha256": "b06166c19e4e78caa89a2c35540c5254ba4bfcd7f0de85829dedbfaa49011f3b",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -2026,6 +2053,7 @@
       "role": "final",
       "run_id": "s12",
       "sha256": "f54bdd81b7b94841a3e90ec5817144bf993d4bb29bf26b9c056ea6014a701fbe",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -2106,6 +2134,7 @@
       "role": "best",
       "run_id": "s11",
       "sha256": "7fc6e4e98fc2ebdaaa12287a25f99dbe39d0cc0948ac1ec451a656e291f00672",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -2186,6 +2215,7 @@
       "role": "final",
       "run_id": "s11",
       "sha256": "2b7adfbac9a3450abf4bfc6b41e17299954b3b7413c2ea1234ed546f8b2f93e0",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -2274,6 +2304,7 @@
       "role": "best",
       "run_id": "s10",
       "sha256": "8419a3c68e73350b424733daf07be327fdaa8a92e7425774cbcb73e050025db3",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -2362,6 +2393,7 @@
       "role": "final",
       "run_id": "s10",
       "sha256": "bcb7c6357d913d7023886831780479b66bcb070e6edce2d0b6a939b5a19c3a57",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -2450,6 +2482,7 @@
       "role": "best",
       "run_id": "s09",
       "sha256": "cbeb884faaf1541ff52db2d339d39ced779cf053ce03c7b4e679be18be738ed3",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -2538,6 +2571,7 @@
       "role": "final",
       "run_id": "s09",
       "sha256": "eca7d6378c0e9292dc0d106c4f60b40f30c87dced5400c8afb76a07d3572413e",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -2635,6 +2669,7 @@
       "role": "best",
       "run_id": "s08",
       "sha256": "3c57633d4ed6d34086e0a43a683d26fd65fae36381a0691d11bf38a6b2490f1e",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -2730,6 +2765,7 @@
       "role": "final",
       "run_id": "s08",
       "sha256": "ab48dbf9c4a11b7ca10e9b3c53726fad407d4135a9ac4f6998911cc376fde628",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -2818,6 +2854,7 @@
       "role": "best",
       "run_id": "s07",
       "sha256": "731b6ba3d5ba10f050182c918fb7091cb0fa57006af04b2cde57959872844fac",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -2906,6 +2943,7 @@
       "role": "final",
       "run_id": "s07",
       "sha256": "ca1d6d018a194aa6bffdbf5fad8e87f2bb69b4d5ab010d9650a739054aab35d0",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -3008,6 +3046,7 @@
       "role": "best",
       "run_id": "s06",
       "sha256": "611b00db3229441729bca2d739776e48a048554d38ea14487ddfbe5f72901d38",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -3110,6 +3149,7 @@
       "role": "final",
       "run_id": "s06",
       "sha256": "4700f23dc75bdd05987cd19f47c352b845f076e29968681fcdf1d93f96e4fbd8",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -3198,6 +3238,7 @@
       "role": "best",
       "run_id": "s05",
       "sha256": "6b96f4c5c07efcf42180e4d0f2a3f4fd06af37b19b655ba0e31a6eae87061875",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -3286,6 +3327,7 @@
       "role": "final",
       "run_id": "s05",
       "sha256": "72908937754306fdb00f8a73c6059738aa86b6c61f2e79df44a8db779cfa3263",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -3388,6 +3430,7 @@
       "role": "best",
       "run_id": "s04",
       "sha256": "ce7f949a94fdac9dc7b2caa93afe79983c4fd215de787e65e1c1a555664b9c94",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -3490,6 +3533,7 @@
       "role": "final",
       "run_id": "s04",
       "sha256": "2d44957459414c41179dde2d76dab01408bd2d8336b1bc02da507cec656a69a1",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -3578,6 +3622,7 @@
       "role": "best",
       "run_id": "s03",
       "sha256": "ea98e34d35b158d6ef4a9e220cc9d7686f8b67a6f63da9efb472131225a9fb0f",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -3666,6 +3711,7 @@
       "role": "final",
       "run_id": "s03",
       "sha256": "ddc08796f0729358bf48f8d66b67480a4bd2d1e6541cb4bcb755bd84e24213cb",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -3756,6 +3802,7 @@
       "role": "best",
       "run_id": "p04",
       "sha256": "88412062f87b9987a9b88e60e792c65cca51a81544944c661e0018cb8827993a",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -3838,6 +3885,7 @@
       "role": "final",
       "run_id": "p04",
       "sha256": "72fc2418ea95688ee4724c652f774dd03cc63181bfe6bd6115393aee708edb50",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -3926,6 +3974,7 @@
       "role": "best",
       "run_id": "p03",
       "sha256": "621c2f270b6b869d2705d36027f5efd53080c7d115b515a93f1630558857de66",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -4014,6 +4063,7 @@
       "role": "final",
       "run_id": "p03",
       "sha256": "1c5964c3b2bc79b2f5124f594e14d76d8c318c693db16b8edbf97c9ff4c0de73",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -4102,6 +4152,7 @@
       "role": "best",
       "run_id": "s02",
       "sha256": "c5b081c1df1c6a3956b01d5d7bd73c5ea103be5e7774530215ece0186175dc23",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -4190,6 +4241,7 @@
       "role": "final",
       "run_id": "s02",
       "sha256": "91d83f57e6f5f1ca11939b2fab7d261f49242ecfc985ca984204f9c130e9c9f1",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",
@@ -4278,6 +4330,7 @@
       "role": "best",
       "run_id": "p02",
       "sha256": "c2866acb21db51f1493395d171a710db06080844212c58f59782f418c52befb2",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "best",
@@ -4366,6 +4419,7 @@
       "role": "final",
       "run_id": "p02",
       "sha256": "326d75ea1d9ce5d7b6253976d592adbe003332a7813db241f03bf59b14271acb",
+      "short_id": null,
       "source": {
         "epochs": 1000,
         "role": "final",
@@ -4461,6 +4515,7 @@
       "role": "best",
       "run_id": "p01",
       "sha256": "d44960f9cea23c2599e7c872ee86030437ef65acb91bb23ed10f5bc3f825311f",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "best",
@@ -4549,6 +4604,7 @@
       "role": "final",
       "run_id": "p01",
       "sha256": "e0025f2076c2a38c8e11690c148fb186207b74ca9fe0090ec850211bf7e665e6",
+      "short_id": null,
       "source": {
         "epochs": 500,
         "role": "final",

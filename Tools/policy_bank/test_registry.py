@@ -115,14 +115,14 @@ def test_alias_and_canonical_names_are_unique_before_manifest_publish(tmp_path):
     state = {
         "runs": [
             {
-                "id": "S18",
+                "id": "C100",
                 "host": "PC2",
                 "status": "completed",
-                "config": {"hidden_dim": 32},
+                "config": {"hidden_dim": 64},
                 "checkpoints": {"best": fixture_checkpoint()},
             },
             {
-                "id": "server-dc8042d1",
+                "id": "P04",
                 "host": "PC2",
                 "status": "completed",
                 "config": {"hidden_dim": 32},
@@ -130,9 +130,84 @@ def test_alias_and_canonical_names_are_unique_before_manifest_publish(tmp_path):
             },
         ]
     }
-    with pytest.raises(ValueError, match="duplicate policy alias: s18_best"):
+    with pytest.raises(ValueError, match="duplicate policy alias: c100_best"):
         import_state(state, tmp_path)
     assert not (tmp_path / "policy_bank/manifest.json").exists()
+
+
+def test_short_names_are_assigned_without_promoting_pending(tmp_path):
+    state = {
+        "runs": [
+            {
+                "id": "server-dc8042d1",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32},
+                "checkpoints": {
+                    "best": fixture_checkpoint(),
+                    "final": fixture_checkpoint("s02/final.pt"),
+                },
+            },
+            {
+                "id": "server-3d10b050",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32},
+                "checkpoints": {
+                    "best": fixture_checkpoint("s03/best.pt"),
+                    "final": fixture_checkpoint("s03/final.pt"),
+                },
+            },
+            {
+                "id": "server-318c5020",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32},
+                "checkpoints": {
+                    "best": fixture_checkpoint("p04/best.pt"),
+                    "final": fixture_checkpoint("p04/final.pt"),
+                },
+            },
+        ]
+    }
+    for checkpoint in state["runs"][2]["checkpoints"].values():
+        checkpoint["evaluations"] = []
+    assignments = []
+    for run, short_id in zip(state["runs"], ("S25", "S26", "S27"), strict=True):
+        assignments.append({
+            "run_id": run["id"],
+            "short_id": short_id,
+            "checkpoints": {
+                role: run["checkpoints"][role]["sha256"]
+                for role in ("best", "final")
+            },
+        })
+    path = tmp_path / "policy_bank"
+    path.mkdir()
+    (path / "short_names.json").write_text(json.dumps({
+        "schema": "uav_delta_short_policy_names_v1",
+        "policies": assignments,
+    }))
+
+    result = import_state(state, tmp_path)
+    manifest = json.loads((path / "manifest.json").read_text())
+
+    assert (result.total, result.validated, result.pending) == (6, 4, 2)
+    assert manifest["policies"][0]["aliases"] == ["s25_best"]
+    assert manifest["policies"][0]["display_name"] == "S25 Best 25D"
+    second = next(policy for policy in manifest["policies"] if policy["id"] == "server-3d10b050_best")
+    assert second["aliases"] == ["s26_best"]
+    pending = manifest["policies"][4]
+    assert pending["aliases"] == ["s27_best"]
+    assert pending["short_id"] == "S27"
+    assert pending["gazebo_status"] == "pending"
+    assert manifest["policies"][5]["aliases"] == ["s27_final"]
+    assert result.gazebo_ids == [
+        "server-dc8042d1_best",
+        "server-dc8042d1_final",
+        "server-3d10b050_best",
+        "server-3d10b050_final",
+    ]
 
 
 def test_matching_local_mirrors_do_not_require_ssh(tmp_path):

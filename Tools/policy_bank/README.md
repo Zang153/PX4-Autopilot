@@ -18,6 +18,7 @@
 ```text
 policy_bank/
   manifest.json                 # 训练身份、契约、Final90、Gazebo 和 tar 状态
+  short_names.json              # 工作台与 Gazebo 共用的短名分配表
   checkpoints/<run_id>/best.pt
   checkpoints/<run_id>/final.pt
   bank_v1/<package_id>.tar
@@ -71,11 +72,17 @@ tools/open-delta-sim-tabs
 直接执行 `tools/open-delta-sim-tabs` 就使用 `POLICY_PROFILE=all`，不需要显式设置。可选择一个或多个正式 ID/别名，例如：
 
 ```bash
-POLICY_PROFILE=s18_best,p01_best tools/open-delta-sim-tabs
+POLICY_PROFILE=s25_best,p01_best tools/open-delta-sim-tabs
 POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 ```
 
-以上两种 s18 写法只创建一个模型实例。pending 或 profile 外的 ID/别名会被拒绝。实验 tab 按 Enter 启动，控制台 tab 再按 Enter 进入键盘控制；Gazebo 飞行效果由用户验收。
+以上两种写法只创建一个模型实例。pending 或 profile 外的 ID/别名会被拒绝。实验 tab 按 Enter 启动，控制台 tab 再按 Enter 进入键盘控制；Gazebo 飞行效果由用户验收。
+
+## 短名分配
+
+工作台与 Gazebo 共用 `short_names.json` 中的持久分配。原 S02–S24 已全部占用，当前分配为 S25=`server-dc8042d1`、S26=`server-3d10b050`、S27=`server-318c5020`，下一个空闲编号为 S28。S27 只保留编号，Final90 未完成前不进入 Gazebo 或新 tar 槽位。后续新发现 run 按最大已用编号加一分配，支持 S100 以后，不因重复同步或 checkpoint 路径变化而重新编号。
+
+每项分配绑定 run ID 和 best/final SHA256。分配表的读取、编号计算和写入在同一文件锁临界区内完成，避免并发同步重复编号。同步会检查全部 completed run，包括其他 hidden；如果短名已属于另一训练，导入会失败而不是静默改名。工作台显示短名时仍保留原始 `server-<hash>`，用于详情和日志关联。
 
 稳定别名如下；切换命令和 reset 前先转成左侧正式 ID：
 
@@ -83,10 +90,11 @@ POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 |---|---|
 | `p04_best` / `p04_final` | `c100_best` / `c100_final` |
 | `s08_best` | `s0_best` |
-| `server-dc8042d1_best` / `server-dc8042d1_final` | `s18_best` / `s18_final` |
-| `server-3d10b050_best` / `server-3d10b050_final` | `s19_best` / `s19_final` |
+| `server-dc8042d1_best` / `server-dc8042d1_final` | `s25_best` / `s25_final` |
+| `server-3d10b050_best` / `server-3d10b050_final` | `s26_best` / `s26_final` |
+| `server-318c5020_best` / `server-318c5020_final` | `s27_best` / `s27_final`（pending，仅保留） |
 
-`p04_final` 当前 pending，因此 `c100_final` 也不能选择。长训练 ID 若生成 tar，需提供短别名以满足固件文件名长度限制。
+`p04_final` 当前 pending，因此 `c100_final` 也不能选择。旧 S18/S19 不再指向新的 hidden 32 权重。长训练 ID 若生成 tar 且没有合适的短别名，需显式分配唯一短别名以满足固件文件名长度限制。Gazebo 短名与 SD 文件名、slot 是不同命名空间；本命名调整不修改既有 tar 或上传状态。
 
 ## 导出 SD tar
 
