@@ -149,10 +149,10 @@ Document S25/S26/S27, next=S28, stable run IDs and SHA binding, pending behavior
 
 Run policy_bank tests, dashboard tests, Ruff, `colcon build --symlink-install`, and affected ROS tests with the existing baseline deselection. Verify idempotent sync and unchanged tar SHA256 for all 50 packages.
 
-- [ ] **Step 3: Commit and push**
+- [x] **Step 3: Commit and push**
 
 Commit PX4 to `sunray-uav-delta-test` and `uav_ws` to `pc2-dev`, then push. Fast-forward Mac PX4 and verify all 105 policy-bank files (52 checkpoints, 50 tar, registry/SD manifests, short-name table) match PC2. The dashboard directory is not a Git repository; report its changed local files explicitly.
 
-- [ ] **Step 4: Final process and acceptance check**
+- [x] **Step 4: Final process and acceptance check**
 
 Confirm no policy/Gazebo/test process remains. Do not start Gazebo or upload SD. Report the exact short-name mapping, test evidence, commit hashes, and any remaining Final90 pending items.
