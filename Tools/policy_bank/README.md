@@ -1,0 +1,119 @@
+# raw3_h32 统一策略库
+
+本目录把三机完成 pre+post 的 raw3_h32 checkpoint 汇集到 PX4 仓库，再生成 PC2 Gazebo catalog 和 SD tar。训练工作台仍负责采集、编号和 Final90 展示，本工具不重写工作台，也不启动训练、Gazebo、飞行或 SD 上传。
+
+## 范围与当前状态
+
+只接受 25 维 UAV22+raw3 观测、4 路动作、GRU hidden 32、`uav_delta_current_state_raw3_v1` 和 `raptor_crazyflie_flu_v1`。旧旋翼约定、其他观测量和其他 hidden 宽度不做兼容映射。
+
+当前工作台快照对应：
+
+- registry 52 份 checkpoint；45 份已有 Final90 记录，7 份 pending；另有 14 份非 hidden 32，不导入。
+- Gazebo catalog 只包含 45 份 validated checkpoint。
+- `bank_v1` 共 50 个 tar：旧 42 个原字节保留，新 8 个使用槽位 43–50。
+- pending 为 `server-318c5020_{best,final}`、`s11_{best,final}`、`s12_{best,final}` 和 `p04_final`。其中后五份已经存在于旧 tar 库，但当前工作台没有可认可的 Final90 记录；保留旧包不代表补评完成，也不自动获得飞行资格。
+
+## 文件与身份
+
+```text
+policy_bank/
+  manifest.json                 # 训练身份、契约、Final90、Gazebo 和 tar 状态
+  checkpoints/<run_id>/best.pt
+  checkpoints/<run_id>/final.pt
+  bank_v1/<package_id>.tar
+  sd_manifest.json              # 全部 tar 的 SHA256、PX4 CRC32、槽位和回放证据
+```
+
+永久身份为小写 `run_id + "_" + role`，role 只能是 `best` 或 `final`。SD slot 只是部署编号，不能代替训练身份。相同 checkpoint SHA256 不得重复入库或占多个槽位。
+
+`uav_ws/config/raw3_policies.json` 由本工具生成。`uav_ws/models/student_policies/` 中受管的 checkpoint 是指向 `~/PX4-Autopilot/policy_bank/checkpoints/` 的**相对符号链接**；旧路径也保留为链接。两个仓库按 `~/PX4-Autopilot` 和 `~/uav_ws` 的同级布局使用，不要在另一台机器只复制其中一套链接而没有 PX4 总库。
+
+## 日常同步
+
+### 1. 在 Mac 保存工作台快照并传到 PC2
+
+```bash
+python3 - <<'PY'
+from urllib.request import urlretrieve
+urlretrieve('http://127.0.0.1:8765/api/state', '/tmp/uav_delta_state.json')
+PY
+scp /tmp/uav_delta_state.json PC2:/tmp/uav_delta_state.json
+```
+
+工作台必须先识别完整 pre+post 和对应 SHA256 的 Final90。`evaluations` 为空的项仍进入 registry，但不会进入 Gazebo 或分配新 tar 槽位。
+
+### 2. 在 PC2 生成 registry 和 Gazebo catalog
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/uav_ws/install/setup.bash
+cd ~/uav_ws
+export PYTHONPATH="$HOME/PX4-Autopilot/Tools${PYTHONPATH:+:$PYTHONPATH}"
+.venv/bin/python -m policy_bank.sync --state /tmp/uav_delta_state.json
+```
+
+同步优先复用现有 catalog 中 SHA256 完全一致的本地副本；没有匹配副本时，按工作台的 `PC`、`PC2`、`server` 别名通过 SCP 获取原始 checkpoint。相关 SSH 别名必须已配置非交互登录和可信 host key；不要通过关闭 host-key 校验绕过。所有复制都经过临时文件、SHA256、raw3 契约和 golden inference 校验。
+
+重复运行不会复制条目、重排已有 SD 槽位或改变文件内容。`--px4-root`、`--workspace` 和 `--local-host` 可用于其他明确布局；默认分别是脚本所在 PX4 根目录、`~/uav_ws` 和 `PC2`。
+
+### 3. 构建并校验 Gazebo 输入
+
+```bash
+cd ~/uav_ws
+.venv/bin/python -m colcon build --symlink-install
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 run uav_policy_control uav-policy list
+ros2 run uav_policy_control uav-policy validate
+tools/open-delta-sim-tabs
+```
+
+直接执行 `tools/open-delta-sim-tabs` 就使用 `POLICY_PROFILE=all`，不需要显式设置。可选择一个或多个正式 ID/别名，例如：
+
+```bash
+POLICY_PROFILE=s18_best,p01_best tools/open-delta-sim-tabs
+POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
+```
+
+以上两种 s18 写法只创建一个模型实例。pending 或 profile 外的 ID/别名会被拒绝。实验 tab 按 Enter 启动，控制台 tab 再按 Enter 进入键盘控制；Gazebo 飞行效果由用户验收。
+
+稳定别名如下；切换命令和 reset 前先转成左侧正式 ID：
+
+| 正式 ID | 兼容别名 |
+|---|---|
+| `p04_best` / `p04_final` | `c100_best` / `c100_final` |
+| `s08_best` | `s0_best` |
+| `server-dc8042d1_best` / `server-dc8042d1_final` | `s18_best` / `s18_final` |
+| `server-3d10b050_best` / `server-3d10b050_final` | `s19_best` / `s19_final` |
+
+`p04_final` 当前 pending，因此 `c100_final` 也不能选择。长训练 ID 若生成 tar，需提供短别名以满足固件文件名长度限制。
+
+## 导出 SD tar
+
+首次把已有 42 包迁入 PX4 时，先将其放到一个已核对 SHA256 的目录，并传入 `--existing-bank`。日常追加不再需要该参数，工具会从 `sd_manifest.json` 保留既有槽位。
+
+在 PC2 使用与旧转换器一致的环境，固定 CPU 和单线程，不与 ROS 的 Python 3.12 环境混用：
+
+```bash
+cd ~/uav_ws
+export PYTHONPATH="$HOME/PX4-Autopilot/Tools:$HOME/UAV_Delta_Foundation_V1/src:$HOME/uav_ws/src/uav_policy_control:$HOME/uav_ws/src/uav_policy_catalog"
+export CUDA_VISIBLE_DEVICES=""
+~/miniconda3/envs/uav-delta-exp/bin/python -m policy_bank.export \
+  --state /tmp/uav_delta_state.json --update-firmware
+
+# 仅首次迁移已有 42 包时追加：
+# --existing-bank /path/to/verified/bank_v1
+```
+
+每个包都验证 checkpoint SHA256、完整 raw3 契约、参数逐字节一致、500×2 输入输出样例、原生 PyTorch/tar 回放误差 `<1e-5`、tar SHA256 和 PX4 CRC32。`bank.hpp` 与 `module.yaml` 由同一个 manifest 生成。当前新增包为：
+
+| 槽位 | 文件 |
+|---|---|
+| 43–44 | `S18_best.tar`、`S18_final.tar` |
+| 45–46 | `S19_best.tar`、`S19_final.tar` |
+| 47–48 | `C01_best.tar`、`C01_final.tar` |
+| 49–50 | `P06_best.tar`、`P06_final.tar` |
+
+导出后回到第 2 步的 ROS 环境再运行一次 `policy_bank.sync`，让 registry 记录新槽位。第二次导出应显示 `exported: []`，且所有文件哈希不变。
+
+PX4 改动只提交 `sunray-uav-delta-test`，`uav_ws` 改动只提交 `pc2-dev`。Mac 在推送后通过 `git pull --ff-only` 获得同一权重库。`flight_eligible` 只能由用户根据 Gazebo 结果确认；本工具不会自动标记、上传 SD 或执行实飞。

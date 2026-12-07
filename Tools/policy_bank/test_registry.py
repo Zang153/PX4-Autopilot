@@ -1,0 +1,167 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from policy_bank.registry import import_state
+
+
+def fixture_checkpoint(relative="s02/best.pt"):
+    source = Path("/home/sysu/PX4-Autopilot/policy_bank/checkpoints") / relative
+    sha256 = hashlib.sha256(source.read_bytes()).hexdigest()
+    return {
+        "path": str(source),
+        "sha256": sha256,
+        "epoch": 499,
+        "evaluations": [{"sha256": sha256, "eval_root": "fixture_final90"}],
+    }
+
+
+def fixture_state():
+    state = {
+        "runs": [
+            {
+                "id": "S02",
+                "status": "completed",
+                "config": {"hidden_dim": 32},
+                "checkpoints": {
+                    "best": fixture_checkpoint(),
+                },
+            },
+            {
+                "id": "S03",
+                "status": "completed",
+                "config": {"hidden_dim": 32},
+                "checkpoints": {
+                    "final": fixture_checkpoint("s03/final.pt"),
+                },
+            },
+            {
+                "id": "S64",
+                "status": "completed",
+                "config": {"hidden_dim": 64},
+                "checkpoints": {"best": fixture_checkpoint()},
+            },
+        ]
+    }
+    for run in state["runs"]:
+        run.setdefault("host", "PC2")
+    state["runs"][1]["checkpoints"]["final"]["evaluations"] = []
+    state["runs"][1]["checkpoints"]["final"]["package"] = {
+        "slot": 14,
+        "package_id": "S03_final",
+    }
+    return state
+
+
+def snapshot_files(root):
+    return {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in root.rglob("*")
+        if path.is_file() and not path.name.endswith(".tmp")
+    }
+
+
+def test_import_is_scoped_and_idempotent(tmp_path):
+    result = import_state(fixture_state(), tmp_path, local_host="PC2")
+    assert result.total == 2
+    assert result.validated == 1
+    assert result.pending == 1
+    assert result.out_of_scope == 1
+    assert result.gazebo_ids == ["s02_best"]
+    assert result.tar_slots == [14]
+    manifest = json.loads((tmp_path / "policy_bank/manifest.json").read_text())
+    validated = next(policy for policy in manifest["policies"] if policy["id"] == "s02_best")
+    assert validated["final90_evidence"][0]["sha256"] == validated["sha256"]
+    pending = next(policy for policy in manifest["policies"] if policy["id"] == "s03_final")
+    assert pending["tar_status"] == "banked"
+    assert pending["tar_slot"] == 14
+    assert pending["gazebo_status"] == "pending"
+    first = snapshot_files(tmp_path)
+    second = import_state(fixture_state(), tmp_path, local_host="PC2")
+    assert second.total == 2
+    assert snapshot_files(tmp_path) == first
+
+
+def test_remote_sources_are_not_read_from_the_local_filesystem(tmp_path):
+    state = fixture_state()
+    for run in state["runs"]:
+        run["host"] = "server"
+    copies = []
+
+    def copy_source(host, source, destination):
+        copies.append((host, source))
+        destination.write_bytes(Path(source).read_bytes())
+
+    import_state(state, tmp_path, source_resolver=copy_source)
+    first = snapshot_files(tmp_path)
+    import_state(state, tmp_path, source_resolver=copy_source)
+
+    assert len(copies) == 2
+    assert {host for host, _ in copies} == {"server"}
+    assert snapshot_files(tmp_path) == first
+
+
+def test_final90_record_must_match_checkpoint_sha256(tmp_path):
+    state = fixture_state()
+    state["runs"][0]["checkpoints"]["best"]["evaluations"] = [{"sha256": "0" * 64}]
+    with pytest.raises(ValueError, match="final90 checkpoint sha256 mismatch"):
+        import_state(state, tmp_path)
+    assert not (tmp_path / "policy_bank/manifest.json").exists()
+
+
+def test_alias_and_canonical_names_are_unique_before_manifest_publish(tmp_path):
+    state = {
+        "runs": [
+            {
+                "id": "S18",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32},
+                "checkpoints": {"best": fixture_checkpoint()},
+            },
+            {
+                "id": "server-dc8042d1",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32},
+                "checkpoints": {"best": fixture_checkpoint("s03/final.pt")},
+            },
+        ]
+    }
+    with pytest.raises(ValueError, match="duplicate policy alias: s18_best"):
+        import_state(state, tmp_path)
+    assert not (tmp_path / "policy_bank/manifest.json").exists()
+
+
+def test_matching_local_mirrors_do_not_require_ssh(tmp_path):
+    state = fixture_state()
+    for run in state["runs"]:
+        run["host"] = "PC"
+    mirrors = []
+    for run in state["runs"][:2]:
+        for role, checkpoint in run["checkpoints"].items():
+            relative = Path("models/student_policies") / run["id"].lower() / f"{role}.pt"
+            destination = tmp_path / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(Path(checkpoint["path"]).read_bytes())
+            mirrors.append({
+                "sha256": checkpoint["sha256"],
+                "checkpoint": str(relative),
+            })
+    catalog = tmp_path / "config/raw3_policies.json"
+    catalog.parent.mkdir()
+    catalog.write_text(json.dumps({"policies": mirrors}))
+
+    def unexpected_copy(*args):
+        raise AssertionError("SSH should not be used for a matching local mirror")
+
+    result = import_state(
+        state,
+        tmp_path,
+        source_resolver=unexpected_copy,
+        mirror_catalog=catalog,
+    )
+    assert result.total == 2
+    assert result.pending == 1

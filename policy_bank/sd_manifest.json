@@ -1,0 +1,2162 @@
+{
+  "schema": "px4_raw3_h32_policy_bank_v1",
+  "bank": "bank_v1",
+  "registry_schema": "uav_raw3_h32_policy_registry_v1",
+  "registry": "policy_bank/manifest.json",
+  "converter": "/home/sysu/UAV_Delta_Foundation_V1/src/uav_foundation_mjlab/raptor/export.py",
+  "converter_sha256": "f6f7dbb25aa348a040069e72fa6fa40bf7dabbb4ee2e9aba85a14aa39f7e3a39",
+  "torch_version": "2.7.0",
+  "crc32_convention": "PX4 crc32part with raw initial register zero and no final complement",
+  "policies": [
+    {
+      "slot": 1,
+      "id": "p01_best",
+      "package_id": "P01_best",
+      "filename": "P01_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P01_best.tar",
+      "checkpoint": "policy_bank/checkpoints/p01/best.pt",
+      "checkpoint_sha256": "d44960f9cea23c2599e7c872ee86030437ef65acb91bb23ed10f5bc3f825311f",
+      "sha256": "b6733a1fe52f354a3cd05e344716ae71b4fd3999ff501e2af94deddf37455ab4",
+      "tar_sha256": "b6733a1fe52f354a3cd05e344716ae71b4fd3999ff501e2af94deddf37455ab4",
+      "crc32_px4": "8d5a3d8a",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "P01",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_rotors_raw3_c100_20261107_080036/student_posttrain/best.pt",
+        "teachers": 100,
+        "training_id": "P01"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "5c625fee9b6971671a70f33589f9231603954ef16ca4973cd3f427c6859a8302",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.066394805908203e-07,
+        "exported_tar_replay_max_abs": 5.066394805908203e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P01_best"
+      }
+    },
+    {
+      "slot": 2,
+      "id": "p01_final",
+      "package_id": "P01_final",
+      "filename": "P01_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P01_final.tar",
+      "checkpoint": "policy_bank/checkpoints/p01/final.pt",
+      "checkpoint_sha256": "e0025f2076c2a38c8e11690c148fb186207b74ca9fe0090ec850211bf7e665e6",
+      "sha256": "14c08262df797b155e886a953e332b16caa1598afe85d4eff943a48cbd36ed91",
+      "tar_sha256": "14c08262df797b155e886a953e332b16caa1598afe85d4eff943a48cbd36ed91",
+      "crc32_px4": "730ad2b7",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "P01",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_rotors_raw3_c100_20261107_080036/student_posttrain/final.pt",
+        "teachers": 100,
+        "training_id": "P01"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "f43c52452417f712650aa3cdcc6b290d3d95cefac338924734ad26d318d75562",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 4.023313522338867e-07,
+        "exported_tar_replay_max_abs": 4.023313522338867e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P01_final"
+      }
+    },
+    {
+      "slot": 3,
+      "id": "p02_best",
+      "package_id": "P02_best",
+      "filename": "P02_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P02_best.tar",
+      "checkpoint": "policy_bank/checkpoints/p02/best.pt",
+      "checkpoint_sha256": "c2866acb21db51f1493395d171a710db06080844212c58f59782f418c52befb2",
+      "sha256": "54acd78779e7fd0781c65053c10dc089fa9ac5530676dcf5401e7bbc86236417",
+      "tar_sha256": "54acd78779e7fd0781c65053c10dc089fa9ac5530676dcf5401e7bbc86236417",
+      "crc32_px4": "419342d0",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "P02",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_rotors_raw3_c100_h32_e1000_20261110_160007/student_posttrain/best.pt",
+        "teachers": 100,
+        "training_id": "P02"
+      },
+      "epoch": 907,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "363763c7fd0dcf13f84e8d1f9171d41dfd3e183105a4345a94d2c37650c17e25",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.662441253662109e-07,
+        "exported_tar_replay_max_abs": 5.662441253662109e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P02_best"
+      }
+    },
+    {
+      "slot": 4,
+      "id": "p02_final",
+      "package_id": "P02_final",
+      "filename": "P02_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P02_final.tar",
+      "checkpoint": "policy_bank/checkpoints/p02/final.pt",
+      "checkpoint_sha256": "326d75ea1d9ce5d7b6253976d592adbe003332a7813db241f03bf59b14271acb",
+      "sha256": "7bd6e480565d51801d13efb282a830c9d535365c56cee97fd76803b9bc4da106",
+      "tar_sha256": "7bd6e480565d51801d13efb282a830c9d535365c56cee97fd76803b9bc4da106",
+      "crc32_px4": "77707b4c",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "P02",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_rotors_raw3_c100_h32_e1000_20261110_160007/student_posttrain/final.pt",
+        "teachers": 100,
+        "training_id": "P02"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "1013e0346cdbb34d267739b1847e36e420a909619dc1e9c5cf5474fdd9bb00c2",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 4.76837158203125e-07,
+        "exported_tar_replay_max_abs": 4.76837158203125e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P02_final"
+      }
+    },
+    {
+      "slot": 5,
+      "id": "p03_best",
+      "package_id": "P03_best",
+      "filename": "P03_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P03_best.tar",
+      "checkpoint": "policy_bank/checkpoints/p03/best.pt",
+      "checkpoint_sha256": "621c2f270b6b869d2705d36027f5efd53080c7d115b515a93f1630558857de66",
+      "sha256": "feb70fde23c5420c19c745c7a92b4f3feca77ebc9919cfe6fa2a97db98e3701b",
+      "tar_sha256": "feb70fde23c5420c19c745c7a92b4f3feca77ebc9919cfe6fa2a97db98e3701b",
+      "crc32_px4": "8494b7a2",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "P03",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_rotors_raw3_c100_h32_resume500_e1000_20261111_000341/student_posttrain/best.pt",
+        "teachers": 100,
+        "training_id": "P03"
+      },
+      "epoch": 964,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "cf812e93b79d31bfdc7751ddf65072926f68fb3ec02b107287b201d7105eb37c",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.21540641784668e-07,
+        "exported_tar_replay_max_abs": 5.21540641784668e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P03_best"
+      }
+    },
+    {
+      "slot": 6,
+      "id": "p03_final",
+      "package_id": "P03_final",
+      "filename": "P03_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P03_final.tar",
+      "checkpoint": "policy_bank/checkpoints/p03/final.pt",
+      "checkpoint_sha256": "1c5964c3b2bc79b2f5124f594e14d76d8c318c693db16b8edbf97c9ff4c0de73",
+      "sha256": "d37781e03b71644e25efc4e7832436e2bf74affbe33b94a102c49f6b4f4b2519",
+      "tar_sha256": "d37781e03b71644e25efc4e7832436e2bf74affbe33b94a102c49f6b4f4b2519",
+      "crc32_px4": "994e4cc8",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "P03",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_rotors_raw3_c100_h32_resume500_e1000_20261111_000341/student_posttrain/final.pt",
+        "teachers": 100,
+        "training_id": "P03"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "040f9de58ac3d73cbdeb92fb30241daeb8aa8102101c41473c1bd9a3c7b8547a",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.811452865600586e-07,
+        "exported_tar_replay_max_abs": 5.811452865600586e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P03_final"
+      }
+    },
+    {
+      "slot": 7,
+      "id": "p04_best",
+      "package_id": "P04_best",
+      "filename": "P04_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P04_best.tar",
+      "checkpoint": "policy_bank/checkpoints/p04/best.pt",
+      "checkpoint_sha256": "88412062f87b9987a9b88e60e792c65cca51a81544944c661e0018cb8827993a",
+      "sha256": "9b8bf4ab3291d8c295cdd3f88096b65b5c64d4168c1a2672b1bf853474b4487f",
+      "tar_sha256": "9b8bf4ab3291d8c295cdd3f88096b65b5c64d4168c1a2672b1bf853474b4487f",
+      "crc32_px4": "3d435a57",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "P04",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/gpu_motion_raw3_c100_bulk_20261112/attempts/post.a1/student/best.pt",
+        "teachers": 100,
+        "training_id": "P04"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "cc3264b778d48554433845e6734d2ea4380730a35e1f583948fdedeb88e71f70",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 4.3213367462158203e-07,
+        "exported_tar_replay_max_abs": 4.3213367462158203e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_c100_raw3_best_tanh"
+      }
+    },
+    {
+      "slot": 8,
+      "id": "p04_final",
+      "package_id": "P04_final",
+      "filename": "P04_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P04_final.tar",
+      "checkpoint": "policy_bank/checkpoints/p04/final.pt",
+      "checkpoint_sha256": "72fc2418ea95688ee4724c652f774dd03cc63181bfe6bd6115393aee708edb50",
+      "sha256": "eab1785ba1c4a7e2e00ccb630e3e7f64d6456853a7bf001dcc25a9e4882a0e7b",
+      "tar_sha256": "eab1785ba1c4a7e2e00ccb630e3e7f64d6456853a7bf001dcc25a9e4882a0e7b",
+      "crc32_px4": "51b2e6e6",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "P04",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/gpu_motion_raw3_c100_bulk_20261112/attempts/post.a1/student/final.pt",
+        "teachers": 100,
+        "training_id": "P04"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "edc23acf671b664e60d6d1180f537860c14eda57f152327a1cb5f808bbe7201f",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 4.470348358154297e-07,
+        "exported_tar_replay_max_abs": 4.470348358154297e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P04_final"
+      }
+    },
+    {
+      "slot": 9,
+      "id": "p05_best",
+      "package_id": "P05_best",
+      "filename": "P05_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P05_best.tar",
+      "checkpoint": "policy_bank/checkpoints/p05/best.pt",
+      "checkpoint_sha256": "06929221397eed2af2f37bbbd6a97ec3bcfaf07a73701a414b872552665651cf",
+      "sha256": "aca621f24a162e45f42184fa3329b6c3ed3f539628aa765977548aaaa51287e0",
+      "tar_sha256": "aca621f24a162e45f42184fa3329b6c3ed3f539628aa765977548aaaa51287e0",
+      "crc32_px4": "7c562b76",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "P05",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_reward_att02_act05_c100_20261130/student_posttrain/best.pt",
+        "teachers": 100,
+        "training_id": "P05"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "312ed66a96bf34c88e3fe3d299fafa56557bb397c6fc8365021a7a308026b037",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.364418029785156e-07,
+        "exported_tar_replay_max_abs": 5.364418029785156e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P05_best"
+      }
+    },
+    {
+      "slot": 10,
+      "id": "p05_final",
+      "package_id": "P05_final",
+      "filename": "P05_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P05_final.tar",
+      "checkpoint": "policy_bank/checkpoints/p05/final.pt",
+      "checkpoint_sha256": "d687c95b8a78dfa523e8abc9df48911624ac34714f85b8a7f3045d0344d57b42",
+      "sha256": "dbc5fabb304c5cf55024fd1a79065f442a52da76a4a352e8d253b063e7972e66",
+      "tar_sha256": "dbc5fabb304c5cf55024fd1a79065f442a52da76a4a352e8d253b063e7972e66",
+      "crc32_px4": "c4584068",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "P05",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_reward_att02_act05_c100_20261130/student_posttrain/final.pt",
+        "teachers": 100,
+        "training_id": "P05"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "a322ad12b75bedf3b4af7062e97c9795700c5063db8e125aa3748e0439bdf526",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 6.556510925292969e-07,
+        "exported_tar_replay_max_abs": 6.556510925292969e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P05_final"
+      }
+    },
+    {
+      "slot": 11,
+      "id": "s02_best",
+      "package_id": "S02_best",
+      "filename": "S02_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S02_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s02/best.pt",
+      "checkpoint_sha256": "c5b081c1df1c6a3956b01d5d7bd73c5ea103be5e7774530215ece0186175dc23",
+      "sha256": "2ca824b93f5501fb703cc21eb1994b372ffe7308decd10554b888012f3f8aa93",
+      "tar_sha256": "2ca824b93f5501fb703cc21eb1994b372ffe7308decd10554b888012f3f8aa93",
+      "crc32_px4": "6ee3b59f",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S02",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_obs5_c800_20261110/jobs/3d_post.a1/student/best.pt",
+        "teachers": 798,
+        "training_id": "S02"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "96e101006c434b65de7b0e4e546b2d9782104f38f2962a75f5ab0165ab530263",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 1.2367963790893555e-06,
+        "exported_tar_replay_max_abs": 1.2367963790893555e-06,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s02_best_tanh"
+      }
+    },
+    {
+      "slot": 12,
+      "id": "s02_final",
+      "package_id": "S02_final",
+      "filename": "S02_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S02_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s02/final.pt",
+      "checkpoint_sha256": "91d83f57e6f5f1ca11939b2fab7d261f49242ecfc985ca984204f9c130e9c9f1",
+      "sha256": "02ef6b3b24207cfaf7aea664e0856b76a3b15ac21a4bf6ed7bec4768ab705324",
+      "tar_sha256": "02ef6b3b24207cfaf7aea664e0856b76a3b15ac21a4bf6ed7bec4768ab705324",
+      "crc32_px4": "2a4510e7",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S02",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_obs5_c800_20261110/jobs/3d_post.a1/student/final.pt",
+        "teachers": 798,
+        "training_id": "S02"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "251b14befa1ebb8973f38e227c22620fb663427121fc4366b33c38024502ae86",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 1.1399388313293457e-06,
+        "exported_tar_replay_max_abs": 1.1399388313293457e-06,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s02_final_tanh"
+      }
+    },
+    {
+      "slot": 13,
+      "id": "s03_best",
+      "package_id": "S03_best",
+      "filename": "S03_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S03_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s03/best.pt",
+      "checkpoint_sha256": "ea98e34d35b158d6ef4a9e220cc9d7686f8b67a6f63da9efb472131225a9fb0f",
+      "sha256": "0d2677f5b64e31cebbc96e844f89767a3a17121747e461e84336faccc1b287c9",
+      "tar_sha256": "0d2677f5b64e31cebbc96e844f89767a3a17121747e461e84336faccc1b287c9",
+      "crc32_px4": "94743044",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S03",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_c800_gpu_motion_20261112/jobs/3d_post.a1/student/best.pt",
+        "teachers": 799,
+        "training_id": "S03"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "8babdde9c476dd1e8927aed1f94c78cb02dda22227c679222c5e9932cdd5656a",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 1.2218952178955078e-06,
+        "exported_tar_replay_max_abs": 1.2218952178955078e-06,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s03_best_tanh"
+      }
+    },
+    {
+      "slot": 14,
+      "id": "s03_final",
+      "package_id": "S03_final",
+      "filename": "S03_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S03_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s03/final.pt",
+      "checkpoint_sha256": "ddc08796f0729358bf48f8d66b67480a4bd2d1e6541cb4bcb755bd84e24213cb",
+      "sha256": "f02bf2ef85ad7e16a9925bef1a5bbda74342fe52fea7f470537cdcb57f2cb132",
+      "tar_sha256": "f02bf2ef85ad7e16a9925bef1a5bbda74342fe52fea7f470537cdcb57f2cb132",
+      "crc32_px4": "d291c287",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S03",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_c800_gpu_motion_20261112/jobs/3d_post.a1/student/final.pt",
+        "teachers": 799,
+        "training_id": "S03"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "c951b4f4b16e4f0cd21a75038429f8ce7f44012a1315ae9d183a26e6a07ca519",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 1.2647360563278198e-06,
+        "exported_tar_replay_max_abs": 1.2647360563278198e-06,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s03_final_tanh"
+      }
+    },
+    {
+      "slot": 15,
+      "id": "s04_best",
+      "package_id": "S04_best",
+      "filename": "S04_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S04_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s04/best.pt",
+      "checkpoint_sha256": "ce7f949a94fdac9dc7b2caa93afe79983c4fd215de787e65e1c1a555664b9c94",
+      "sha256": "31c63d9adc8f7dc14b7d28e9adbb7d7d9d203887e574eef2d96df88f75808a17",
+      "tar_sha256": "31c63d9adc8f7dc14b7d28e9adbb7d7d9d203887e574eef2d96df88f75808a17",
+      "crc32_px4": "4fa39e23",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S04",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_a_post_gpu_c100_20261115/student/best.pt",
+        "teachers": 100,
+        "training_id": "S04"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "7d9d5d0d29fa5122efc4ff6838ee2bdc4488fef50fcbcf3bf2999e7e77e564ec",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.21540641784668e-07,
+        "exported_tar_replay_max_abs": 5.21540641784668e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s04_best_tanh"
+      }
+    },
+    {
+      "slot": 16,
+      "id": "s04_final",
+      "package_id": "S04_final",
+      "filename": "S04_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S04_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s04/final.pt",
+      "checkpoint_sha256": "2d44957459414c41179dde2d76dab01408bd2d8336b1bc02da507cec656a69a1",
+      "sha256": "c44c2ce8e0263d2279f29b138de00af126fb5929f44a2cc8f9db932ec9fdd9d3",
+      "tar_sha256": "c44c2ce8e0263d2279f29b138de00af126fb5929f44a2cc8f9db932ec9fdd9d3",
+      "crc32_px4": "823c53e9",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S04",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_a_post_gpu_c100_20261115/student/final.pt",
+        "teachers": 100,
+        "training_id": "S04"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "29270056fe34147fd0f86bdb8d190090ce93bd52d71f507dd3c4416106e36389",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.662441253662109e-07,
+        "exported_tar_replay_max_abs": 5.662441253662109e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s04_final_tanh"
+      }
+    },
+    {
+      "slot": 17,
+      "id": "s05_best",
+      "package_id": "S05_best",
+      "filename": "S05_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S05_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s05/best.pt",
+      "checkpoint_sha256": "6b96f4c5c07efcf42180e4d0f2a3f4fd06af37b19b655ba0e31a6eae87061875",
+      "sha256": "9e903016eb3510e813244190b0fea304d3aefca870549b47082108ee4c70da9e",
+      "tar_sha256": "9e903016eb3510e813244190b0fea304d3aefca870549b47082108ee4c70da9e",
+      "crc32_px4": "1d8b2269",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S05",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_b_post_gpu_c100_20261115/student/best.pt",
+        "teachers": 100,
+        "training_id": "S05"
+      },
+      "epoch": 459,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "41d1190a15b460f8760c236fd375ee30fdcde46eaecf18cf0dda6ba1d00b5ca5",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.364418029785156e-07,
+        "exported_tar_replay_max_abs": 5.364418029785156e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s05_best_tanh"
+      }
+    },
+    {
+      "slot": 18,
+      "id": "s05_final",
+      "package_id": "S05_final",
+      "filename": "S05_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S05_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s05/final.pt",
+      "checkpoint_sha256": "72908937754306fdb00f8a73c6059738aa86b6c61f2e79df44a8db779cfa3263",
+      "sha256": "56a6c7b3787d4828ef3fbb92566031b77b9bc0b7574ae8d5203f29f7985c9f5c",
+      "tar_sha256": "56a6c7b3787d4828ef3fbb92566031b77b9bc0b7574ae8d5203f29f7985c9f5c",
+      "crc32_px4": "0b9103e9",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S05",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_b_post_gpu_c100_20261115/student/final.pt",
+        "teachers": 100,
+        "training_id": "S05"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "217e3873f69b70c3a1547363b95647c2826632b42c96d9a9bd01f59a71be2f7b",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.811452865600586e-07,
+        "exported_tar_replay_max_abs": 5.811452865600586e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s05_final_tanh"
+      }
+    },
+    {
+      "slot": 19,
+      "id": "s06_best",
+      "package_id": "S06_best",
+      "filename": "S06_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S06_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s06/best.pt",
+      "checkpoint_sha256": "611b00db3229441729bca2d739776e48a048554d38ea14487ddfbe5f72901d38",
+      "sha256": "4b0518b4718d07f07dad8cf7f8a416a9748e12a1358028a96092ec36d613c315",
+      "tar_sha256": "4b0518b4718d07f07dad8cf7f8a416a9748e12a1358028a96092ec36d613c315",
+      "crc32_px4": "42824e43",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S06",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_f_post_gpu_c100_20261115/student/best.pt",
+        "teachers": 100,
+        "training_id": "S06"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "0835b7f14515624a6e4a43e78fa9d6c234203ba9cf8749fa61117907f362b3ac",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 6.854534149169922e-07,
+        "exported_tar_replay_max_abs": 6.854534149169922e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s06_best_tanh"
+      }
+    },
+    {
+      "slot": 20,
+      "id": "s06_final",
+      "package_id": "S06_final",
+      "filename": "S06_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S06_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s06/final.pt",
+      "checkpoint_sha256": "4700f23dc75bdd05987cd19f47c352b845f076e29968681fcdf1d93f96e4fbd8",
+      "sha256": "11be2ff1e0f78a78f0c4644d5569d9cead8750125063b44638d1c0c53a4d9e2a",
+      "tar_sha256": "11be2ff1e0f78a78f0c4644d5569d9cead8750125063b44638d1c0c53a4d9e2a",
+      "crc32_px4": "dda3d055",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S06",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_f_post_gpu_c100_20261115/student/final.pt",
+        "teachers": 100,
+        "training_id": "S06"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "2286379c7a2e148787c129a2a34b0be0b2909a0355ce08351d3fe116956286ab",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 6.556510925292969e-07,
+        "exported_tar_replay_max_abs": 6.556510925292969e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s06_final_tanh"
+      }
+    },
+    {
+      "slot": 21,
+      "id": "s07_best",
+      "package_id": "S07_best",
+      "filename": "S07_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S07_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s07/best.pt",
+      "checkpoint_sha256": "731b6ba3d5ba10f050182c918fb7091cb0fa57006af04b2cde57959872844fac",
+      "sha256": "a70dcce7d7b53bd45432e0d019682267e9ff789bf04809b30b8021ea05969c7b",
+      "tar_sha256": "a70dcce7d7b53bd45432e0d019682267e9ff789bf04809b30b8021ea05969c7b",
+      "crc32_px4": "1ba9c4aa",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "S07",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_arch_epoch_c100_20261117/full/raw3post_p3_a_h32_e1000_c100_20261117/student/best.pt",
+        "teachers": 100,
+        "training_id": "S07"
+      },
+      "epoch": 989,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "8759fe68ffa651032af883d5efe6f7f301de54635fba486ce196f31cc2c375a2",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.301568984985352e-07,
+        "exported_tar_replay_max_abs": 7.301568984985352e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s07_best_tanh"
+      }
+    },
+    {
+      "slot": 22,
+      "id": "s07_final",
+      "package_id": "S07_final",
+      "filename": "S07_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S07_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s07/final.pt",
+      "checkpoint_sha256": "ca1d6d018a194aa6bffdbf5fad8e87f2bb69b4d5ab010d9650a739054aab35d0",
+      "sha256": "bdeddca40e571018c8628112508621cf940936fb3d72cd7fc415de3107ab2838",
+      "tar_sha256": "bdeddca40e571018c8628112508621cf940936fb3d72cd7fc415de3107ab2838",
+      "crc32_px4": "3166d65b",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "S07",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_arch_epoch_c100_20261117/full/raw3post_p3_a_h32_e1000_c100_20261117/student/final.pt",
+        "teachers": 100,
+        "training_id": "S07"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "04920bdcd30b46e03418bb5cf5c81fb6c6a90098b4f9532d40d50ddf04f1edb8",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.040798664093018e-07,
+        "exported_tar_replay_max_abs": 7.040798664093018e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s07_final_tanh"
+      }
+    },
+    {
+      "slot": 23,
+      "id": "s08_best",
+      "package_id": "S08_best",
+      "filename": "S08_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S08_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s08/best.pt",
+      "checkpoint_sha256": "3c57633d4ed6d34086e0a43a683d26fd65fae36381a0691d11bf38a6b2490f1e",
+      "sha256": "2a29d2671929848dbe304e5e306a610019b5ba0791c7abd73d5bc341ac2a196e",
+      "tar_sha256": "2a29d2671929848dbe304e5e306a610019b5ba0791c7abd73d5bc341ac2a196e",
+      "crc32_px4": "fc847cb0",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "S08",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_arch_epoch_c100_20261117/full/raw3post_p5_f_h32_e1000_c100_20261117/student/best.pt",
+        "teachers": 100,
+        "training_id": "S08"
+      },
+      "epoch": 966,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "0e857407c40d0d9f91e1546770c9abf1a0cacf86c72d2bdfa2b50b31ab6ba1eb",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.066394805908203e-07,
+        "exported_tar_replay_max_abs": 5.066394805908203e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s0_best_tanh"
+      }
+    },
+    {
+      "slot": 24,
+      "id": "s08_final",
+      "package_id": "S08_final",
+      "filename": "S08_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S08_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s08/final.pt",
+      "checkpoint_sha256": "ab48dbf9c4a11b7ca10e9b3c53726fad407d4135a9ac4f6998911cc376fde628",
+      "sha256": "9973e22d0df7f4be24861f34ae3fe63a167551f6adad33700d3b23e9521b2d83",
+      "tar_sha256": "9973e22d0df7f4be24861f34ae3fe63a167551f6adad33700d3b23e9521b2d83",
+      "crc32_px4": "576f8b47",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "S08",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_arch_epoch_c100_20261117/full/raw3post_p5_f_h32_e1000_c100_20261117/student/final.pt",
+        "teachers": 100,
+        "training_id": "S08"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "0c016d3e5fcf340a66bc2e1bdee06aa293c8465f8dd3fabe98a51135636e48ef",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 9.015202522277832e-07,
+        "exported_tar_replay_max_abs": 9.015202522277832e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s08_final_tanh"
+      }
+    },
+    {
+      "slot": 25,
+      "id": "s09_best",
+      "package_id": "S09_best",
+      "filename": "S09_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S09_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s09/best.pt",
+      "checkpoint_sha256": "cbeb884faaf1541ff52db2d339d39ced779cf053ce03c7b4e679be18be738ed3",
+      "sha256": "c246ec426fa2fbc6e400ffc08429be9ae7f0435fddfb125a31e5396c4f103e5a",
+      "tar_sha256": "c246ec426fa2fbc6e400ffc08429be9ae7f0435fddfb125a31e5396c4f103e5a",
+      "crc32_px4": "954ca9a4",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "S09",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_seed_replication_c100_20261118/full/raw3post_s1_f_h32_e1000_c100_20261118/student/best.pt",
+        "teachers": 100,
+        "training_id": "S09"
+      },
+      "epoch": 951,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "d704a3ba874c6fef2ca5247df9ef0342939b16d3d6e55c69a70e60d869e3db7f",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 6.631016731262207e-07,
+        "exported_tar_replay_max_abs": 6.631016731262207e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s09_best_tanh"
+      }
+    },
+    {
+      "slot": 26,
+      "id": "s09_final",
+      "package_id": "S09_final",
+      "filename": "S09_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S09_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s09/final.pt",
+      "checkpoint_sha256": "eca7d6378c0e9292dc0d106c4f60b40f30c87dced5400c8afb76a07d3572413e",
+      "sha256": "45bba23309bcaece83c5d5d1579904dc08c81568750e719c498d04c9eea77cee",
+      "tar_sha256": "45bba23309bcaece83c5d5d1579904dc08c81568750e719c498d04c9eea77cee",
+      "crc32_px4": "803889b2",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "S09",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_seed_replication_c100_20261118/full/raw3post_s1_f_h32_e1000_c100_20261118/student/final.pt",
+        "teachers": 100,
+        "training_id": "S09"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "f8cfb4afbef90c66dc0f8ec0e77bf5a509ae3f6b818af47dcc959df2c2d9423f",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.711350917816162e-07,
+        "exported_tar_replay_max_abs": 7.711350917816162e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s09_final_tanh"
+      }
+    },
+    {
+      "slot": 27,
+      "id": "s10_best",
+      "package_id": "S10_best",
+      "filename": "S10_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S10_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s10/best.pt",
+      "checkpoint_sha256": "8419a3c68e73350b424733daf07be327fdaa8a92e7425774cbcb73e050025db3",
+      "sha256": "c9b08d3a70f0085b7954b427b16dc4d45664e467b4fe01b61cfd7dbf17674db7",
+      "tar_sha256": "c9b08d3a70f0085b7954b427b16dc4d45664e467b4fe01b61cfd7dbf17674db7",
+      "crc32_px4": "fc8c52c5",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "S10",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_seed_replication_c100_20261118/full/raw3post_s2_f_h32_e1000_c100_20261118/student/best.pt",
+        "teachers": 100,
+        "training_id": "S10"
+      },
+      "epoch": 973,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "8c56ef048f016186db2fcfee9a6e4a3d10de27a984891148fc77f16c4f182a59",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 9.201467037200928e-07,
+        "exported_tar_replay_max_abs": 9.201467037200928e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s10_best_tanh"
+      }
+    },
+    {
+      "slot": 28,
+      "id": "s10_final",
+      "package_id": "S10_final",
+      "filename": "S10_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S10_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s10/final.pt",
+      "checkpoint_sha256": "bcb7c6357d913d7023886831780479b66bcb070e6edce2d0b6a939b5a19c3a57",
+      "sha256": "1537c586a57da1a3b74a3fcc973edb2b21b2b57011d124b997e096fb241d9ba8",
+      "tar_sha256": "1537c586a57da1a3b74a3fcc973edb2b21b2b57011d124b997e096fb241d9ba8",
+      "crc32_px4": "40758b3b",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "S10",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_seed_replication_c100_20261118/full/raw3post_s2_f_h32_e1000_c100_20261118/student/final.pt",
+        "teachers": 100,
+        "training_id": "S10"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "e55dfd072c3ef87e5f8d1cb12d18f06b807f04892504599bc67102648eb680c7",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 8.344650268554688e-07,
+        "exported_tar_replay_max_abs": 8.344650268554688e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s10_final_tanh"
+      }
+    },
+    {
+      "slot": 29,
+      "id": "s11_best",
+      "package_id": "S11_best",
+      "filename": "S11_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S11_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s11/best.pt",
+      "checkpoint_sha256": "7fc6e4e98fc2ebdaaa12287a25f99dbe39d0cc0948ac1ec451a656e291f00672",
+      "sha256": "8d54ff682e495630e8a25249f7565aa7f449cb359da3cb38d5a54da0e5dba3a2",
+      "tar_sha256": "8d54ff682e495630e8a25249f7565aa7f449cb359da3cb38d5a54da0e5dba3a2",
+      "crc32_px4": "aff0c6d7",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "S11",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_lr_c100_20261119/full/raw3post_lr-low_f_h32_e1000_c100_20261119/student/best.pt",
+        "teachers": 100,
+        "training_id": "S11"
+      },
+      "epoch": 965,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "fd6ad3b6b3b28dc0983a0238f36194d92a56976769819afe7a8b36c0a63bd5bb",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.301568984985352e-07,
+        "exported_tar_replay_max_abs": 7.301568984985352e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s11_best_tanh"
+      }
+    },
+    {
+      "slot": 30,
+      "id": "s11_final",
+      "package_id": "S11_final",
+      "filename": "S11_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S11_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s11/final.pt",
+      "checkpoint_sha256": "2b7adfbac9a3450abf4bfc6b41e17299954b3b7413c2ea1234ed546f8b2f93e0",
+      "sha256": "29dfa3ab74fa8ffa44f1adcdb6830f46359af811568171546fdda4b375e9acc2",
+      "tar_sha256": "29dfa3ab74fa8ffa44f1adcdb6830f46359af811568171546fdda4b375e9acc2",
+      "crc32_px4": "5a06f225",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "S11",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_lr_c100_20261119/full/raw3post_lr-low_f_h32_e1000_c100_20261119/student/final.pt",
+        "teachers": 100,
+        "training_id": "S11"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "9c03fea0a322c85783df870f600d8b0c89c4664bce1b7e968fda956300c727f9",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 6.854534149169922e-07,
+        "exported_tar_replay_max_abs": 6.854534149169922e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s11_final_tanh"
+      }
+    },
+    {
+      "slot": 31,
+      "id": "s12_best",
+      "package_id": "S12_best",
+      "filename": "S12_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S12_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s12/best.pt",
+      "checkpoint_sha256": "b06166c19e4e78caa89a2c35540c5254ba4bfcd7f0de85829dedbfaa49011f3b",
+      "sha256": "7dfc719249d8342259a8391a24b5a0bda43118e7e7795cb1c14f82fe44d4d75a",
+      "tar_sha256": "7dfc719249d8342259a8391a24b5a0bda43118e7e7795cb1c14f82fe44d4d75a",
+      "crc32_px4": "e89395fd",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "S12",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_lr_c100_20261119/full/raw3post_lr-high_f_h32_e1000_c100_20261119/student/best.pt",
+        "teachers": 100,
+        "training_id": "S12"
+      },
+      "epoch": 966,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "e2d741fb1aebca0040f523fe4d8272f31bef44f2ba985c3031c0b138c23d5fa7",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 8.493661880493164e-07,
+        "exported_tar_replay_max_abs": 8.493661880493164e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s12_best_tanh"
+      }
+    },
+    {
+      "slot": 32,
+      "id": "s12_final",
+      "package_id": "S12_final",
+      "filename": "S12_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S12_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s12/final.pt",
+      "checkpoint_sha256": "f54bdd81b7b94841a3e90ec5817144bf993d4bb29bf26b9c056ea6014a701fbe",
+      "sha256": "818dac62d000d90a232ac8483562b27e32973aa11ad4df03e9ad0710e87c7257",
+      "tar_sha256": "818dac62d000d90a232ac8483562b27e32973aa11ad4df03e9ad0710e87c7257",
+      "crc32_px4": "65c41df8",
+      "bytes": 174080,
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "S12",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post_lr_c100_20261119/full/raw3post_lr-high_f_h32_e1000_c100_20261119/student/final.pt",
+        "teachers": 100,
+        "training_id": "S12"
+      },
+      "epoch": 999,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "02946df616893c4c116b8ed8b61b87c5714c3d3022a45d0ab1a9b89374deed34",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 1.043081283569336e-06,
+        "exported_tar_replay_max_abs": 1.043081283569336e-06,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s12_final_tanh"
+      }
+    },
+    {
+      "slot": 33,
+      "id": "s13_best",
+      "package_id": "S13_best",
+      "filename": "S13_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S13_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s13/best.pt",
+      "checkpoint_sha256": "f44abc8f68c01cf2d4496d0206bf3fef96f6dfe34c9583dfd5a77e75b4202491",
+      "sha256": "b0bc7f8e20e7d0acf3daa0097930c4793c5273e1d9ab953885627021c5d60d0a",
+      "tar_sha256": "b0bc7f8e20e7d0acf3daa0097930c4793c5273e1d9ab953885627021c5d60d0a",
+      "crc32_px4": "56a5f82b",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S13",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_act05_h32_e500_c100_20261121/student/best.pt",
+        "teachers": 100,
+        "training_id": "S13"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "387ba64433ca132d4b56d6c4b02e4005fa4985bdb43fb99f7144f491703349d3",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 6.551854312419891e-07,
+        "exported_tar_replay_max_abs": 6.551854312419891e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s13_best_tanh"
+      }
+    },
+    {
+      "slot": 34,
+      "id": "s13_final",
+      "package_id": "S13_final",
+      "filename": "S13_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S13_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s13/final.pt",
+      "checkpoint_sha256": "cdad2194c5acf26892193aaed776b1708610ebb0eff6a6c78b13b1f8ca1eddbb",
+      "sha256": "19ce747dd3d4b96039d52e2d4c3cf29ba6959e809f56bba5de194ef978396a66",
+      "tar_sha256": "19ce747dd3d4b96039d52e2d4c3cf29ba6959e809f56bba5de194ef978396a66",
+      "crc32_px4": "31a69b14",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S13",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_act05_h32_e500_c100_20261121/student/final.pt",
+        "teachers": 100,
+        "training_id": "S13"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "c5777d9a979e462c9a4fabae60e668dc2bc623c733c4f6363f9c10e1ec40a1a7",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.960464477539062e-07,
+        "exported_tar_replay_max_abs": 5.960464477539062e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s13_final_tanh"
+      }
+    },
+    {
+      "slot": 35,
+      "id": "s14_best",
+      "package_id": "S14_best",
+      "filename": "S14_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S14_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s14/best.pt",
+      "checkpoint_sha256": "e6ca7672669af9524e9cb2f7fe1350a742af64202beca7344e23617f16dd2d29",
+      "sha256": "1bd31c71117dd038eabeb410247d5cb4c11d7b4a156d19106d1ffb315828ce68",
+      "tar_sha256": "1bd31c71117dd038eabeb410247d5cb4c11d7b4a156d19106d1ffb315828ce68",
+      "crc32_px4": "64ccfa09",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S14",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_act15_h32_e500_c100_20261121/student/best.pt",
+        "teachers": 100,
+        "training_id": "S14"
+      },
+      "epoch": 464,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "f9368639a9df043209682c013f33251abb083005f80a2f39494459251491c80c",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 4.470348358154297e-07,
+        "exported_tar_replay_max_abs": 4.470348358154297e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_act15_best_tanh"
+      }
+    },
+    {
+      "slot": 36,
+      "id": "s14_final",
+      "package_id": "S14_final",
+      "filename": "S14_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S14_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s14/final.pt",
+      "checkpoint_sha256": "55f047cb395052c9d5432d9a723c772636f251b2a8df095691afcb0f7ca6a111",
+      "sha256": "5bd90d6c4f0de5253da05ea8ca43281e21d30d706662b3105e1172316d5c195e",
+      "tar_sha256": "5bd90d6c4f0de5253da05ea8ca43281e21d30d706662b3105e1172316d5c195e",
+      "crc32_px4": "dd8ce74d",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S14",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_act15_h32_e500_c100_20261121/student/final.pt",
+        "teachers": 100,
+        "training_id": "S14"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "bd003c5ded5c00a6d3c90184445999a2c8bb716b0575ed243c96e80af6cb2173",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.364418029785156e-07,
+        "exported_tar_replay_max_abs": 5.364418029785156e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s14_final_tanh"
+      }
+    },
+    {
+      "slot": 37,
+      "id": "s15_best",
+      "package_id": "S15_best",
+      "filename": "S15_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S15_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s15/best.pt",
+      "checkpoint_sha256": "647089c356938dbffb6938c8987b3e352e48f229798512318638d0ccdf040a6a",
+      "sha256": "1fed4d16d446f80ed0197249e08b7a22ac09d8baad55e781424e73f863de5552",
+      "tar_sha256": "1fed4d16d446f80ed0197249e08b7a22ac09d8baad55e781424e73f863de5552",
+      "crc32_px4": "84522509",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S15",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_att02_h32_e500_c100_20261121/student/best.pt",
+        "teachers": 100,
+        "training_id": "S15"
+      },
+      "epoch": 469,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "fff653c422feaae4a3f317ee66df54b860d1c42e9b5e252a5879b9a7e206c851",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 4.842877388000488e-07,
+        "exported_tar_replay_max_abs": 4.842877388000488e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s15_best_tanh"
+      }
+    },
+    {
+      "slot": 38,
+      "id": "s15_final",
+      "package_id": "S15_final",
+      "filename": "S15_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S15_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s15/final.pt",
+      "checkpoint_sha256": "33f8d8dcf68eef7fdcad3e7525adf719ca938f4c7c6f561c1e3a47597a205721",
+      "sha256": "efa22737461ea9f125f0b79d27948528430c58abcba54c2d4f8800ef23d50178",
+      "tar_sha256": "efa22737461ea9f125f0b79d27948528430c58abcba54c2d4f8800ef23d50178",
+      "crc32_px4": "3dac6333",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S15",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_att02_h32_e500_c100_20261121/student/final.pt",
+        "teachers": 100,
+        "training_id": "S15"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "b5b1ba9352969031c34469fcd7303e74ecfe7af76e08692f3403d2c1efe6ee5d",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.662441253662109e-07,
+        "exported_tar_replay_max_abs": 5.662441253662109e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s15_final_tanh"
+      }
+    },
+    {
+      "slot": 39,
+      "id": "s16_best",
+      "package_id": "S16_best",
+      "filename": "S16_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S16_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s16/best.pt",
+      "checkpoint_sha256": "3471e54966d0d5a653accc20a96600c2d27da99cfa8c0bade3cb97b474c5c53d",
+      "sha256": "565670b061cdb08ba7e5f3bf85333fd74657e797e2b4086c48546246c4ef82b2",
+      "tar_sha256": "565670b061cdb08ba7e5f3bf85333fd74657e797e2b4086c48546246c4ef82b2",
+      "crc32_px4": "631f116d",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S16",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_att05_h32_e500_c100_20261121/student/best.pt",
+        "teachers": 100,
+        "training_id": "S16"
+      },
+      "epoch": 469,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "f22c81103a5ac902e4b6750f71d84c6326fb9a103eab96d9e4b874c580ca67a5",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 4.917383193969727e-07,
+        "exported_tar_replay_max_abs": 4.917383193969727e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s16_best_tanh"
+      }
+    },
+    {
+      "slot": 40,
+      "id": "s16_final",
+      "package_id": "S16_final",
+      "filename": "S16_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S16_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s16/final.pt",
+      "checkpoint_sha256": "4bb30aabe06153529585de2d071a1f5bb6e3cdbc8bf0ddebbf98d5da6b6f2f9b",
+      "sha256": "1d9d73047a39f4a50960eb930bdd582045cf9675c648ab677af79123be8dd16d",
+      "tar_sha256": "1d9d73047a39f4a50960eb930bdd582045cf9675c648ab677af79123be8dd16d",
+      "crc32_px4": "393d4e5f",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S16",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_att05_h32_e500_c100_20261121/student/final.pt",
+        "teachers": 100,
+        "training_id": "S16"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "6acbe556b3af15a9f7d5d564056d4322ceb8ca47fd09410eef5673559d8fc743",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 5.289912223815918e-07,
+        "exported_tar_replay_max_abs": 5.289912223815918e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s16_final_tanh"
+      }
+    },
+    {
+      "slot": 41,
+      "id": "s17_best",
+      "package_id": "S17_best",
+      "filename": "S17_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S17_best.tar",
+      "checkpoint": "policy_bank/checkpoints/s17/best.pt",
+      "checkpoint_sha256": "e5f4bc5ad32e70c9c538a00d663619e88e26a7b165552a77059548814f90f1a1",
+      "sha256": "e1e6d6038a73bd4acdb6dead23d93d92de96db665333df1dc007ccd952f4a30f",
+      "tar_sha256": "e1e6d6038a73bd4acdb6dead23d93d92de96db665333df1dc007ccd952f4a30f",
+      "crc32_px4": "4d42e7d8",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "S17",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_att10_h32_e500_c100_20261121/student/best.pt",
+        "teachers": 98,
+        "training_id": "S17"
+      },
+      "epoch": 473,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "0e67fd93d0555c50874899cb37c8223cda42853e03e835064bb9f026b2877691",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.525086402893066e-07,
+        "exported_tar_replay_max_abs": 7.525086402893066e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s17_best_tanh"
+      }
+    },
+    {
+      "slot": 42,
+      "id": "s17_final",
+      "package_id": "S17_final",
+      "filename": "S17_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S17_final.tar",
+      "checkpoint": "policy_bank/checkpoints/s17/final.pt",
+      "checkpoint_sha256": "f9a3f438f0e588b8e08058e065aa4d56856a4b3cc17e13664a80235d1520acd6",
+      "sha256": "c4dfe5476581f511fb17a3c824988416832d61079099d975101dbf015b483eae",
+      "tar_sha256": "c4dfe5476581f511fb17a3c824988416832d61079099d975101dbf015b483eae",
+      "crc32_px4": "8e5c9014",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "S17",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_reward_weights_c100_20261121_v3/post/raw3post_reward_att10_h32_e500_c100_20261121/student/final.pt",
+        "teachers": 98,
+        "training_id": "S17"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "aae26a7e63193624bba6571f5159c246dff316f42a86d7ffc910390a2290eb56",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 6.109476089477539e-07,
+        "exported_tar_replay_max_abs": 6.109476089477539e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/uav_delta_s17_final_tanh"
+      }
+    },
+    {
+      "slot": 43,
+      "id": "server-dc8042d1_best",
+      "package_id": "S18_best",
+      "filename": "S18_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S18_best.tar",
+      "checkpoint": "policy_bank/checkpoints/server-dc8042d1/best.pt",
+      "checkpoint_sha256": "18b0674eba3587550a26364a4048e6032fce328b7ef52c3200fc7dd0c0691a57",
+      "sha256": "4512536a4da076d96127710b0c5e6ecb9f8d587f62b36de948236e98cb9c3845",
+      "tar_sha256": "4512536a4da076d96127710b0c5e6ecb9f8d587f62b36de948236e98cb9c3845",
+      "crc32_px4": "1c4cf8df",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "server-dc8042d1",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_c1000_dual_motion_post500_20261204/jobs/post_gpu.a1/student/best.pt",
+        "teachers": 999,
+        "training_id": "server-dc8042d1"
+      },
+      "epoch": 454,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "4c90fdb436bc7f7333314433decff4827f17a13fb898feee361ba584ac5115c8",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 8.791685104370117e-07,
+        "exported_tar_replay_max_abs": 8.791685104370117e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S18_best"
+      }
+    },
+    {
+      "slot": 44,
+      "id": "server-dc8042d1_final",
+      "package_id": "S18_final",
+      "filename": "S18_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S18_final.tar",
+      "checkpoint": "policy_bank/checkpoints/server-dc8042d1/final.pt",
+      "checkpoint_sha256": "b9f5106c1f7d759f9b18fc35a56c539187a0284aee618b55f8dc26eb980165fe",
+      "sha256": "f46de99093df9516c9d58adbb4fac774532e18da448d12e32f17e4d010c9dbfe",
+      "tar_sha256": "f46de99093df9516c9d58adbb4fac774532e18da448d12e32f17e4d010c9dbfe",
+      "crc32_px4": "c9e8d0d0",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "server-dc8042d1",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_c1000_dual_motion_post500_20261204/jobs/post_gpu.a1/student/final.pt",
+        "teachers": 999,
+        "training_id": "server-dc8042d1"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "c414f981f0850d98336e13d42c1f330fe20c7ad2a5603b40a9165d2bec213dbb",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 8.791685104370117e-07,
+        "exported_tar_replay_max_abs": 8.791685104370117e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S18_final"
+      }
+    },
+    {
+      "slot": 45,
+      "id": "server-3d10b050_best",
+      "package_id": "S19_best",
+      "filename": "S19_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S19_best.tar",
+      "checkpoint": "policy_bank/checkpoints/server-3d10b050/best.pt",
+      "checkpoint_sha256": "289aabeb8ed31f55c24e39c593d1a8c36dc4f92102d48b72ed0470a104429836",
+      "sha256": "c9499830adef568126dc92eb8cabcb8a5c747a7531a4f85b606f6e983e51f0b4",
+      "tar_sha256": "c9499830adef568126dc92eb8cabcb8a5c747a7531a4f85b606f6e983e51f0b4",
+      "crc32_px4": "763f164f",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "server-3d10b050",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_c1000_dual_motion_post500_20261204/jobs/post_cpu.a1/student/best.pt",
+        "teachers": 998,
+        "training_id": "server-3d10b050"
+      },
+      "epoch": 412,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "d6fa9182472c2f8a8fdad7dab40751cfdb99afc15fc9b0aae1255056a9c6a73f",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 9.797513484954834e-07,
+        "exported_tar_replay_max_abs": 9.797513484954834e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S19_best"
+      }
+    },
+    {
+      "slot": 46,
+      "id": "server-3d10b050_final",
+      "package_id": "S19_final",
+      "filename": "S19_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S19_final.tar",
+      "checkpoint": "policy_bank/checkpoints/server-3d10b050/final.pt",
+      "checkpoint_sha256": "2a66da0d9b2183e550a5f174e36a541a15d45e7f9bc377eff2d9e85f54ff4424",
+      "sha256": "7b6446a5b36fdc9f828c92879e09447714d8c8f5a40424a80a33b3e0cf401cf2",
+      "tar_sha256": "7b6446a5b36fdc9f828c92879e09447714d8c8f5a40424a80a33b3e0cf401cf2",
+      "crc32_px4": "184573b5",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "server-3d10b050",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_c1000_dual_motion_post500_20261204/jobs/post_cpu.a1/student/final.pt",
+        "teachers": 998,
+        "training_id": "server-3d10b050"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "59deac3d5519691be43d0d1d824e5a1222ca718c40fdddc2e895b0caa0c4f9aa",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 9.98377799987793e-07,
+        "exported_tar_replay_max_abs": 9.98377799987793e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S19_final"
+      }
+    },
+    {
+      "slot": 47,
+      "id": "c01_best",
+      "package_id": "C01_best",
+      "filename": "C01_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/C01_best.tar",
+      "checkpoint": "policy_bank/checkpoints/c01/best.pt",
+      "checkpoint_sha256": "db6efdedf1d16ee0c0f01f88bcb4527557a651e91cac723946049a0ebe738003",
+      "sha256": "11b3f86a92615393ee05bcef499e6d517f16a4f7cb986253d189197eae7d7626",
+      "tar_sha256": "11b3f86a92615393ee05bcef499e6d517f16a4f7cb986253d189197eae7d7626",
+      "crc32_px4": "a227633e",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "C01",
+        "source_host": "PC",
+        "source_path": "/home/zyx/uav_delta_pre135_post500_20261202/post500/student/best.pt",
+        "teachers": 500,
+        "training_id": "C01"
+      },
+      "epoch": 449,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "4b084ae223fb51cccdccc1effc7fcf3a1074e12ee326a83fda8500af4c834931",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 8.940696716308594e-07,
+        "exported_tar_replay_max_abs": 8.940696716308594e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/C01_best"
+      }
+    },
+    {
+      "slot": 48,
+      "id": "c01_final",
+      "package_id": "C01_final",
+      "filename": "C01_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/C01_final.tar",
+      "checkpoint": "policy_bank/checkpoints/c01/final.pt",
+      "checkpoint_sha256": "54e40c8c30773d626f7416018b447ea9554a068a380a20b377a776162d8b4ddd",
+      "sha256": "24fa0addc77aa43abfc14f65cef0da00455e2ac305d8e42d0c82ec6b2047d3ea",
+      "tar_sha256": "24fa0addc77aa43abfc14f65cef0da00455e2ac305d8e42d0c82ec6b2047d3ea",
+      "crc32_px4": "e6fca809",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "C01",
+        "source_host": "PC",
+        "source_path": "/home/zyx/uav_delta_pre135_post500_20261202/post500/student/final.pt",
+        "teachers": 500,
+        "training_id": "C01"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "16682297654e05f3ec1466effdade8bee3bf56a03491064375cbc9623d5d5eeb",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 9.387731552124023e-07,
+        "exported_tar_replay_max_abs": 9.387731552124023e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/C01_final"
+      }
+    },
+    {
+      "slot": 49,
+      "id": "p06_best",
+      "package_id": "P06_best",
+      "filename": "P06_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P06_best.tar",
+      "checkpoint": "policy_bank/checkpoints/p06/best.pt",
+      "checkpoint_sha256": "3bff18588468970ac7020cd6d987094d97d7a0dfb603429fefa15d7286c858c3",
+      "sha256": "a0fddd5a401e3bb135268ba7fab5b7f99c160994661fd72d7ab93129801500db",
+      "tar_sha256": "a0fddd5a401e3bb135268ba7fab5b7f99c160994661fd72d7ab93129801500db",
+      "crc32_px4": "9fcdf12a",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "P06",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_reward_att02_act05_c500_pre_20261201/student_posttrain_500/best.pt",
+        "teachers": 500,
+        "training_id": "P06"
+      },
+      "epoch": 478,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "aefa54fee65c095dafed1c1e8b5221b4a2c26a8d82b44ecac6363764434e8b48",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.115304470062256e-07,
+        "exported_tar_replay_max_abs": 7.115304470062256e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P06_best"
+      }
+    },
+    {
+      "slot": 50,
+      "id": "p06_final",
+      "package_id": "P06_final",
+      "filename": "P06_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/P06_final.tar",
+      "checkpoint": "policy_bank/checkpoints/p06/final.pt",
+      "checkpoint_sha256": "3a6790ee0e8fe574633f7a002a05d29badeda43b6aba445f36ef92649c758cb1",
+      "sha256": "073f8b8b8f5d189900b9a451abd24ee7e27614cdf40b4ea6346ad3b3845d9c87",
+      "tar_sha256": "073f8b8b8f5d189900b9a451abd24ee7e27614cdf40b4ea6346ad3b3845d9c87",
+      "crc32_px4": "711187fd",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "P06",
+        "source_host": "PC2",
+        "source_path": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_reward_att02_act05_c500_pre_20261201/student_posttrain_500/final.pt",
+        "teachers": 500,
+        "training_id": "P06"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "29970d0a226aec9ccd7ac1e60212a4f0eff0584bb1a133b7b881926be9dffbc1",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.338821887969971e-07,
+        "exported_tar_replay_max_abs": 7.338821887969971e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/P06_final"
+      }
+    }
+  ]
+}
