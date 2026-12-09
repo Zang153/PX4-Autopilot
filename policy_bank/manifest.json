@@ -3,16 +3,736 @@
     {
       "airframe": "mujoco_uav_delta",
       "aliases": [
-        "s27_best"
+        "s28_best"
       ],
       "backend": "raw3_h32",
-      "checkpoint": "policy_bank/checkpoints/server-318c5020/best.pt",
-      "display_name": "S27 Best 25D · Final90 pending",
+      "checkpoint": "policy_bank/checkpoints/server-a9a4c383/best.pt",
+      "display_name": "S28 Best 25D",
+      "enabled": true,
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s28_best",
+          "record_source": "SSH 采集",
+          "sha256": "c50f0ceca8092071638eb6e34a393f7e2b49cdb9a4b153c579157234d6477522"
+        }
+      ],
+      "final90_status": "validated",
+      "flight_eligible": false,
+      "gazebo_status": "ready",
+      "id": "server-a9a4c383_best",
+      "profiles": [
+        "all"
+      ],
+      "role": "best",
+      "run_id": "server-a9a4c383",
+      "sha256": "c50f0ceca8092071638eb6e34a393f7e2b49cdb9a4b153c579157234d6477522",
+      "short_id": "S28",
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "server-a9a4c383",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/01_action15_1m/epoch0500/student/best.pt",
+        "teachers": 985,
+        "training_id": "server-a9a4c383"
+      },
+      "tar_package_id": "S28_best",
+      "tar_slot": 51,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            0.004007707349956036,
+            0.10789025574922562,
+            0.08042856305837631,
+            0.14222393929958344
+          ],
+          [
+            0.4797531068325043,
+            0.9133002758026123,
+            0.6963451504707336,
+            -0.19414018094539642
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s28_final"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-a9a4c383/final.pt",
+      "display_name": "S28 Final 25D",
+      "enabled": true,
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s28_final",
+          "record_source": "SSH 采集",
+          "sha256": "282fabff44402f0bf58c81121f95940d57ddea8b7c33473ce79f7977e8856565"
+        }
+      ],
+      "final90_status": "validated",
+      "flight_eligible": false,
+      "gazebo_status": "ready",
+      "id": "server-a9a4c383_final",
+      "profiles": [
+        "all"
+      ],
+      "role": "final",
+      "run_id": "server-a9a4c383",
+      "sha256": "282fabff44402f0bf58c81121f95940d57ddea8b7c33473ce79f7977e8856565",
+      "short_id": "S28",
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "server-a9a4c383",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/01_action15_1m/epoch0500/student/final.pt",
+        "teachers": 985,
+        "training_id": "server-a9a4c383"
+      },
+      "tar_package_id": "S28_final",
+      "tar_slot": 52,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            -0.0021215309388935566,
+            0.11040540039539337,
+            0.08947601169347763,
+            0.1447635143995285
+          ],
+          [
+            0.4516160190105438,
+            0.9087207913398743,
+            0.6986879706382751,
+            -0.18939684331417084
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s31_best"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-60243620/best.pt",
+      "display_name": "S31 Best 25D · Final90 pending",
       "enabled": true,
       "final90_evidence": [],
       "final90_status": "pending",
       "flight_eligible": false,
       "gazebo_status": "manual_test",
+      "id": "server-60243620_best",
+      "profiles": [
+        "all"
+      ],
+      "role": "best",
+      "run_id": "server-60243620",
+      "sha256": "cfa8d49a5f5c1dc178b820fb596460b2d8a91af535dc5434fc4f56c652bee152",
+      "short_id": "S31",
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "server-60243620",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/03_post_gpu/student/best.pt",
+        "teachers": 999,
+        "training_id": "server-60243620"
+      },
+      "tar_package_id": "S31_best",
+      "tar_slot": 59,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            -0.05250483378767967,
+            0.16006334125995636,
+            0.17487381398677826,
+            -0.11544326692819595
+          ],
+          [
+            0.4509551227092743,
+            0.6312190890312195,
+            0.728945791721344,
+            0.5358319878578186
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s31_final"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-60243620/final.pt",
+      "display_name": "S31 Final 25D · Final90 pending",
+      "enabled": true,
+      "final90_evidence": [],
+      "final90_status": "pending",
+      "flight_eligible": false,
+      "gazebo_status": "manual_test",
+      "id": "server-60243620_final",
+      "profiles": [
+        "all"
+      ],
+      "role": "final",
+      "run_id": "server-60243620",
+      "sha256": "afb3ea55484f5247a0a5eaf4fc96731af613f1607c2222052df6dfc7ae3a918e",
+      "short_id": "S31",
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "server-60243620",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/03_post_gpu/student/final.pt",
+        "teachers": 999,
+        "training_id": "server-60243620"
+      },
+      "tar_package_id": "S31_final",
+      "tar_slot": 60,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            -0.0572819821536541,
+            0.16823765635490417,
+            0.20676855742931366,
+            -0.10281425714492798
+          ],
+          [
+            0.4644320607185364,
+            0.6105109453201294,
+            0.7281544208526611,
+            0.5382257103919983
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s29_best"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-0440b39f/best.pt",
+      "display_name": "S29 Best 25D",
+      "enabled": true,
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s29_best",
+          "record_source": "SSH 采集",
+          "sha256": "3a204f65f82186f290c55fdd9108a683c5366b8c28e0238d9e0b7756a785fc8a"
+        }
+      ],
+      "final90_status": "validated",
+      "flight_eligible": false,
+      "gazebo_status": "ready",
+      "id": "server-0440b39f_best",
+      "profiles": [
+        "all"
+      ],
+      "role": "best",
+      "run_id": "server-0440b39f",
+      "sha256": "3a204f65f82186f290c55fdd9108a683c5366b8c28e0238d9e0b7756a785fc8a",
+      "short_id": "S29",
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "server-0440b39f",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/01_action15_1m/student/best.pt",
+        "teachers": 985,
+        "training_id": "server-0440b39f"
+      },
+      "tar_package_id": "S29_best",
+      "tar_slot": 53,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            -0.030768174678087234,
+            0.13892211019992828,
+            0.20537133514881134,
+            0.15573763847351074
+          ],
+          [
+            0.3977726101875305,
+            0.889995276927948,
+            0.7160068154335022,
+            -0.14903171360492706
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s29_final"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-0440b39f/final.pt",
+      "display_name": "S29 Final 25D",
+      "enabled": true,
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s29_final",
+          "record_source": "SSH 采集",
+          "sha256": "bb57188654bc0021138377bd0e6b3aa9c61ffefc1277e3f8d67ed1071890c230"
+        }
+      ],
+      "final90_status": "validated",
+      "flight_eligible": false,
+      "gazebo_status": "ready",
+      "id": "server-0440b39f_final",
+      "profiles": [
+        "all"
+      ],
+      "role": "final",
+      "run_id": "server-0440b39f",
+      "sha256": "bb57188654bc0021138377bd0e6b3aa9c61ffefc1277e3f8d67ed1071890c230",
+      "short_id": "S29",
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "server-0440b39f",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/01_action15_1m/student/final.pt",
+        "teachers": 985,
+        "training_id": "server-0440b39f"
+      },
+      "tar_package_id": "S29_final",
+      "tar_slot": 54,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            -0.038182444870471954,
+            0.14337283372879028,
+            0.2379004955291748,
+            0.15656903386116028
+          ],
+          [
+            0.39079779386520386,
+            0.8817024230957031,
+            0.7210016250610352,
+            -0.15712501108646393
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s30_best"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-01aa4f0b/best.pt",
+      "display_name": "S30 Best 25D",
+      "enabled": true,
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s30_best",
+          "record_source": "SSH 采集",
+          "sha256": "2d92ace1b48112b3a397040bd91103c1274698ea86cecfc52f63c927262bf3b4"
+        }
+      ],
+      "final90_status": "validated",
+      "flight_eligible": false,
+      "gazebo_status": "ready",
+      "id": "server-01aa4f0b_best",
+      "profiles": [
+        "all"
+      ],
+      "role": "best",
+      "run_id": "server-01aa4f0b",
+      "sha256": "2d92ace1b48112b3a397040bd91103c1274698ea86cecfc52f63c927262bf3b4",
+      "short_id": "S30",
+      "source": {
+        "epochs": 1000,
+        "role": "best",
+        "run": "server-01aa4f0b",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/02_post_cpu/student/best.pt",
+        "teachers": 998,
+        "training_id": "server-01aa4f0b"
+      },
+      "tar_package_id": "S30_best",
+      "tar_slot": 55,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            0.07824115455150604,
+            0.04071836546063423,
+            0.10453075170516968,
+            0.12114071100950241
+          ],
+          [
+            0.31121230125427246,
+            0.11591021716594696,
+            0.6038603186607361,
+            0.6843215227127075
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s30_final"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-01aa4f0b/final.pt",
+      "display_name": "S30 Final 25D",
+      "enabled": true,
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s30_final",
+          "record_source": "SSH 采集",
+          "sha256": "7d52282ed91e5b3d676d8aaa514ebc82153b458eb4473462a95e5e2f4fd4ac05"
+        }
+      ],
+      "final90_status": "validated",
+      "flight_eligible": false,
+      "gazebo_status": "ready",
+      "id": "server-01aa4f0b_final",
+      "profiles": [
+        "all"
+      ],
+      "role": "final",
+      "run_id": "server-01aa4f0b",
+      "sha256": "7d52282ed91e5b3d676d8aaa514ebc82153b458eb4473462a95e5e2f4fd4ac05",
+      "short_id": "S30",
+      "source": {
+        "epochs": 1000,
+        "role": "final",
+        "run": "server-01aa4f0b",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/raptor_raw3_post1000_epoch500_policies_20261208/jobs/02_post_cpu/student/final.pt",
+        "teachers": 998,
+        "training_id": "server-01aa4f0b"
+      },
+      "tar_package_id": "S30_final",
+      "tar_slot": 56,
+      "tar_status": "banked",
+      "verification": {
+        "act_dim": 4,
+        "golden_actions": [
+          [
+            0.14513154327869415,
+            0.05001790076494217,
+            0.059448327869176865,
+            0.10915295034646988
+          ],
+          [
+            0.3144110143184662,
+            -0.07576429098844528,
+            0.5716804265975952,
+            0.746172308921814
+          ]
+        ],
+        "hidden_dim": 32,
+        "obs_dim": 25,
+        "observation_spec": {
+          "command_timing": "not_used_actual_state_only",
+          "delta_dim": 3,
+          "field_widths": [
+            3
+          ],
+          "fields": [
+            "q_actual"
+          ],
+          "joint_order": [
+            "delta_motor_1_hinge",
+            "delta_motor_2_hinge",
+            "delta_motor_3_hinge"
+          ],
+          "normalization": "none",
+          "profile": "q_raw",
+          "schema": "uav_delta_observation_v1",
+          "student_contract": "uav_delta_current_state_raw3_v1",
+          "student_dim": 25,
+          "teacher_dim": 29,
+          "units": [
+            "rad"
+          ]
+        },
+        "observations": [
+          "zeros25",
+          "linspace25"
+        ],
+        "rotor_convention": "raptor_crazyflie_flu_v1",
+        "status": "verified"
+      }
+    },
+    {
+      "airframe": "mujoco_uav_delta",
+      "aliases": [
+        "s27_best"
+      ],
+      "backend": "raw3_h32",
+      "checkpoint": "policy_bank/checkpoints/server-318c5020/best.pt",
+      "display_name": "S27 Best 25D",
+      "enabled": true,
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s27_best",
+          "record_source": "SSH 采集",
+          "sha256": "92da4f93c95f03d994ecac7f93cb51a9045c960a69ebfcfd5693247ab85d67ab"
+        }
+      ],
+      "final90_status": "validated",
+      "flight_eligible": false,
+      "gazebo_status": "ready",
       "id": "server-318c5020_best",
       "profiles": [
         "all"
@@ -30,9 +750,9 @@
         "teachers": 996,
         "training_id": "server-318c5020"
       },
-      "tar_package_id": null,
-      "tar_slot": null,
-      "tar_status": "blocked",
+      "tar_package_id": "S27_best",
+      "tar_slot": 57,
+      "tar_status": "banked",
       "verification": {
         "act_dim": 4,
         "golden_actions": [
@@ -90,12 +810,20 @@
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-318c5020/final.pt",
-      "display_name": "S27 Final 25D · Final90 pending",
+      "display_name": "S27 Final 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_8policy_20261208_181526",
+          "label": "s27_final",
+          "record_source": "SSH 采集",
+          "sha256": "1554376e66a82ac66b084079b33c5feb768c5561ac74029b4e813469b5ea6ff1"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "manual_test",
+      "gazebo_status": "ready",
       "id": "server-318c5020_final",
       "profiles": [
         "all"
@@ -113,9 +841,9 @@
         "teachers": 996,
         "training_id": "server-318c5020"
       },
-      "tar_package_id": null,
-      "tar_slot": null,
-      "tar_status": "blocked",
+      "tar_package_id": "S27_final",
+      "tar_slot": 58,
+      "tar_status": "banked",
       "verification": {
         "act_dim": 4,
         "golden_actions": [
@@ -1961,10 +2689,18 @@
       "checkpoint": "policy_bank/checkpoints/s12/best.pt",
       "display_name": "S12 Best 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_5policy_20261208_172925",
+          "label": "s12_best",
+          "record_source": "SSH 采集",
+          "sha256": "b06166c19e4e78caa89a2c35540c5254ba4bfcd7f0de85829dedbfaa49011f3b"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "pending",
+      "gazebo_status": "ready",
       "id": "s12_best",
       "profiles": [
         "all"
@@ -2042,10 +2778,18 @@
       "checkpoint": "policy_bank/checkpoints/s12/final.pt",
       "display_name": "S12 Final 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_5policy_20261208_172925",
+          "label": "s12_final",
+          "record_source": "SSH 采集",
+          "sha256": "f54bdd81b7b94841a3e90ec5817144bf993d4bb29bf26b9c056ea6014a701fbe"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "pending",
+      "gazebo_status": "ready",
       "id": "s12_final",
       "profiles": [
         "all"
@@ -2123,10 +2867,18 @@
       "checkpoint": "policy_bank/checkpoints/s11/best.pt",
       "display_name": "S11 Best 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_5policy_20261208_172925",
+          "label": "s11_best",
+          "record_source": "SSH 采集",
+          "sha256": "7fc6e4e98fc2ebdaaa12287a25f99dbe39d0cc0948ac1ec451a656e291f00672"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "pending",
+      "gazebo_status": "ready",
       "id": "s11_best",
       "profiles": [
         "all"
@@ -2204,10 +2956,18 @@
       "checkpoint": "policy_bank/checkpoints/s11/final.pt",
       "display_name": "S11 Final 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_5policy_20261208_172925",
+          "label": "s11_final",
+          "record_source": "SSH 采集",
+          "sha256": "2b7adfbac9a3450abf4bfc6b41e17299954b3b7413c2ea1234ed546f8b2f93e0"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "pending",
+      "gazebo_status": "ready",
       "id": "s11_final",
       "profiles": [
         "all"
@@ -3874,10 +4634,18 @@
       "checkpoint": "policy_bank/checkpoints/p04/final.pt",
       "display_name": "C100_FINAL Final 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_pending_final90_5policy_20261208_172925",
+          "label": "p04_final",
+          "record_source": "SSH 采集",
+          "sha256": "72fc2418ea95688ee4724c652f774dd03cc63181bfe6bd6115393aee708edb50"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "pending",
+      "gazebo_status": "ready",
       "id": "p04_final",
       "profiles": [
         "all"
