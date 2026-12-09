@@ -14,7 +14,7 @@ The effective native GRU rate remains 100 Hz. Both backends use `native_divider 
 
 The sample backend requires positive integral ratios `gyro_rate / policy_rate` and `policy_rate / 100`. It applies the first ratio through `SubscriptionCallbackWorkItem::set_required_updates()`, then calls the existing controller on every scheduled callback. Invalid combinations fail module initialization with a specific error.
 
-The timer backend requires only `policy_rate % 100 == 0`. A dedicated `ScheduledWorkItem` in the rate-controller work queue invokes the existing controller through `ScheduleOnInterval()`. The angular-velocity callback is not registered in this mode; each timer tick copies the newest available sample and its timestamp. The same policy tick drives native steps, so action counts and action-history averaging stay deterministic. Missing or stale samples prevent the affected control cycle and are reported through status counters.
+The timer backend requires `policy_rate % 100 == 0` and `policy_rate <= gyro_rate`, but does not require an integer gyro-to-policy ratio. A dedicated `ScheduledWorkItem` in the rate-controller work queue invokes the existing controller through `ScheduleOnInterval()`. The angular-velocity callback is not registered in this mode; each timer tick copies the newest available sample and its timestamp. The same policy tick drives native steps, so action counts and action-history averaging stay deterministic. Missing or stale samples prevent the affected control cycle and are reported through status counters.
 
 ## Action averaging
 
