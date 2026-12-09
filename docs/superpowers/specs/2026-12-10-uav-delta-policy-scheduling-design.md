@@ -6,7 +6,7 @@ Allow UAV Delta to select 100/200/400 Hz or another integer multiple of 100 Hz f
 
 ## Compatibility
 
-Existing configurations keep their behavior. `MC_UAVD_SCHED=0` selects sample scheduling, `MC_UAVD_POLICY_HZ=0` makes the policy rate equal the configured angular-velocity rate, and `MC_UAVD_ACT_AVG=0` disables output averaging. `MC_UAVD_GYRO_HZ` retains its existing role as the angular-velocity stream-rate override used by sample scheduling and diagnostics.
+Existing configurations keep their behavior. `MC_UAVD_SCHED=0` selects sample scheduling, `MC_UAVD_CTRL_HZ=0` makes the policy rate equal the configured angular-velocity rate, and `MC_UAVD_ACT_AVG=0` disables output averaging. `MC_UAVD_GYRO_HZ` retains its existing role as the angular-velocity stream-rate override used by sample scheduling and diagnostics.
 
 ## Scheduling
 

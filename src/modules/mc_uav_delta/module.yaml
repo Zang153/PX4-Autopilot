@@ -52,6 +52,39 @@ parameters:
             min: 0
             max: 2000
             category: System
+        MC_UAVD_SCHED:
+            description:
+                short: Select the policy scheduler
+                long: |
+                    Sample scheduling runs policy inference after an integer number of angular-velocity samples. Timer scheduling reads the newest sample from an independent periodic work item. The GRU native rate remains 100 Hz in both modes.
+            type: enum
+            values:
+                0: Angular-velocity sample divider
+                1: Independent policy timer
+            default: 0
+            reboot_required: true
+            category: System
+        MC_UAVD_CTRL_HZ:
+            description:
+                short: Policy forward and actuator command rate
+                long: |
+                    Set to 0 to follow the configured angular-velocity rate, preserving the previous behavior. Otherwise use a positive integer multiple of 100 Hz no greater than the configured angular-velocity rate. Sample scheduling additionally requires an integer angular-velocity-to-policy ratio.
+            type: int32
+            default: 0
+            min: 0
+            max: 2000
+            unit: Hz
+            reboot_required: true
+            category: System
+        MC_UAVD_ACT_AVG:
+            description:
+                short: Average motor actions over each native GRU window
+                long: |
+                    Average the most recent policy-rate/100 raw actions before publishing actuator commands. The output rate is unchanged. Raw actions remain the policy previous-action input and are logged separately in applied_action.
+            type: boolean
+            default: false
+            reboot_required: true
+            category: System
         MC_UAVD_Q_MAXAGE:
             description:
                 short: Maximum Delta joint feedback age

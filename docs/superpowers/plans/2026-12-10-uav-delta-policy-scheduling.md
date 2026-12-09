@@ -53,7 +53,7 @@ git commit -m "feat: add UAV Delta scheduling primitives"
 
 - [ ] **Step 1: Add parameters and diagnostics**
 
-Add `MC_UAVD_SCHED` (0 sample, 1 timer), `MC_UAVD_POLICY_HZ` (0 follows gyro, otherwise an integer multiple of 100 Hz), and `MC_UAVD_ACT_AVG` (boolean). Keep all defaults backward-compatible. Add `applied_action[4]` to the input log and scheduler/divider/age/skip diagnostics to status.
+Add `MC_UAVD_SCHED` (0 sample, 1 timer), `MC_UAVD_CTRL_HZ` (0 follows gyro, otherwise an integer multiple of 100 Hz), and `MC_UAVD_ACT_AVG` (boolean). Keep all defaults backward-compatible. Add `applied_action[4]` to the input log and scheduler/divider/age/skip diagnostics to status.
 
 - [ ] **Step 2: Initialize the selected backend**
 

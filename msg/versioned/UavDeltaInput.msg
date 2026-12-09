@@ -12,5 +12,6 @@ uint8 OBSERVATION_DIM = 25
 uint8 ACTION_DIM = 4
 float32[25] observation # RAPTOR 22D observation followed by q_actual[3]
 float32[4] action # Policy-space rotor action in RAPTOR order, clipped to [-1, 1]
+float32[4] applied_action # Raw action or native-window moving average sent to the motor output
 
 # TOPICS uav_delta_input
