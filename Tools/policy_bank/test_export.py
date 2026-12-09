@@ -59,12 +59,16 @@ def test_export_verifies_real_checkpoint_and_is_idempotent(tmp_path, monkeypatch
     registry = json.loads((bank / "manifest.json").read_text())
     assert registry["policies"][0]["tar_status"] == "banked"
     assert registry["policies"][0]["tar_slot"] == 1
+    manifest = json.loads((bank / "sd_manifest.json").read_text())
+    manifest["qgc_policy_ids"] = ["s02_best"]
+    (bank / "sd_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     first = snapshot(bank)
 
     second = export_bank(px4_root, state)
     import_state(state, px4_root)
     assert second.exported == []
     assert second.preserved == 1
+    assert json.loads((bank / "sd_manifest.json").read_text())["qgc_policy_ids"] == ["s02_best"]
     assert snapshot(bank) == first
 
     monkeypatch.setattr(
@@ -245,3 +249,41 @@ def test_firmware_index_generation_is_consistent(tmp_path):
     assert "                50: S50_best" in first[1]
     assert "            max: 50" in first[1]
     assert first[1].count("Original policy.tar") == 1
+
+
+def test_firmware_index_qgc_selection_hides_unselected_entries(tmp_path):
+    px4_root = Path(__file__).resolve().parents[2]
+    bank_hpp = tmp_path / "bank.hpp"
+    module_yaml = tmp_path / "module.yaml"
+    bank_hpp.write_text((px4_root / "src/modules/mc_uav_delta/policy/bank.hpp").read_text())
+    module_yaml.write_text((px4_root / "src/modules/mc_uav_delta/module.yaml").read_text())
+    packages = [
+        {
+            "id": f"p{slot:02d}_best",
+            "slot": slot,
+            "filename": f"P{slot:02d}_best.tar",
+            "package_id": f"P{slot:02d}_best",
+            "crc32_px4": f"{slot:08x}",
+        }
+        for slot in range(1, 5)
+    ]
+    manifest = {
+        "policies": packages,
+        "qgc_policy_ids": ["p02_best", "p04_best"],
+    }
+
+    render_firmware_index(manifest, bank_hpp, module_yaml)
+    first = (bank_hpp.read_text(), module_yaml.read_text())
+    render_firmware_index(manifest, bank_hpp, module_yaml)
+
+    assert (bank_hpp.read_text(), module_yaml.read_text()) == first
+    section = first[1][first[1].index("        MC_UAVD_POLICY:"):]
+    assert "                2: P02_best" in section
+    assert "                4: P04_best" in section
+    assert "Original policy.tar" not in section
+    assert "                1: P01_best" not in section
+    assert "                3: P03_best" not in section
+    assert "            default: 2" in section
+    assert "            max: 4" in section
+    assert '{"P01_best.tar", 0x00000001u}' in first[0]
+    assert '{"P03_best.tar", 0x00000003u}' in first[0]

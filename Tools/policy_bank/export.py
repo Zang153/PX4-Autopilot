@@ -317,6 +317,8 @@ def export_bank(px4_root, state, existing_bank=None, update_firmware=False):
         "crc32_convention": CRC32_CONVENTION,
         "policies": packages,
     }
+    if previous is not None and "qgc_policy_ids" in previous:
+        manifest["qgc_policy_ids"] = previous["qgc_policy_ids"]
     _atomic_json(manifest_path, manifest)
     if update_firmware:
         render_firmware_index(
@@ -384,19 +386,34 @@ def render_firmware_index(manifest, bank_hpp_path, module_yaml_path):
     start = text.index("        MC_UAVD_POLICY:")
     end = text.index("\n        MC_UAVD_", start + 1)
     section = text[start:end]
-    labels = ["                0: Original policy.tar"]
+    qgc_policy_ids = manifest.get("qgc_policy_ids")
+    if qgc_policy_ids is None:
+        visible_packages = packages
+        labels = ["                0: Original policy.tar"]
+        default = 0
+    else:
+        by_id = {package["id"]: package for package in packages}
+        if not qgc_policy_ids or len(set(qgc_policy_ids)) != len(qgc_policy_ids):
+            raise ValueError("QGC policy selection must be nonempty and unique")
+        missing = [policy_id for policy_id in qgc_policy_ids if policy_id not in by_id]
+        if missing:
+            raise ValueError(f"QGC policy selection has unknown IDs: {', '.join(missing)}")
+        visible_packages = [by_id[policy_id] for policy_id in qgc_policy_ids]
+        labels = []
+        default = visible_packages[0]["slot"]
     labels.extend(
         f"                {package['slot']}: {package['package_id']}"
-        for package in packages
+        for package in visible_packages
     )
     section, count = re.subn(
-        r"            values:\n.*?(?=            default: 0)",
+        r"            values:\n.*?(?=            default: \d+)",
         "            values:\n" + "\n".join(labels) + "\n",
         section,
         flags=re.S,
     )
     if count != 1:
         raise ValueError("cannot locate firmware policy labels")
+    section = re.sub(r"            default: \d+", f"            default: {default}", section, count=1)
     section = re.sub(r"            max: \d+", f"            max: {len(packages)}", section, count=1)
     _atomic_text(yaml_path, text[:start] + section + text[end:])
 

@@ -19,68 +19,25 @@ parameters:
                     uav_delta/bank_v1 on the SD card and verify the archive CRC before mode registration.
             type: enum
             values:
-                0: Original policy.tar
-                1: P01_best
-                2: P01_final
-                3: P02_best
-                4: P02_final
-                5: P03_best
-                6: P03_final
-                7: P04_best
-                8: P04_final
-                9: P05_best
-                10: P05_final
                 11: S02_best
                 12: S02_final
                 13: S03_best
                 14: S03_final
-                15: S04_best
-                16: S04_final
-                17: S05_best
-                18: S05_final
-                19: S06_best
-                20: S06_final
-                21: S07_best
-                22: S07_final
-                23: S08_best
-                24: S08_final
-                25: S09_best
-                26: S09_final
-                27: S10_best
-                28: S10_final
-                29: S11_best
-                30: S11_final
-                31: S12_best
-                32: S12_final
-                33: S13_best
-                34: S13_final
-                35: S14_best
-                36: S14_final
-                37: S15_best
-                38: S15_final
-                39: S16_best
-                40: S16_final
-                41: S17_best
-                42: S17_final
                 43: S25_best
                 44: S25_final
                 45: S26_best
                 46: S26_final
-                47: C01_best
-                48: C01_final
-                49: P06_best
-                50: P06_final
+                57: S27_best
+                58: S27_final
                 51: S28_best
                 52: S28_final
                 53: S29_best
                 54: S29_final
                 55: S30_best
                 56: S30_final
-                57: S27_best
-                58: S27_final
                 59: S31_best
                 60: S31_final
-            default: 0
+            default: 11
             min: 0
             max: 60
             reboot_required: true

@@ -131,6 +131,8 @@ export CUDA_VISIBLE_DEVICES=""
 
 `bank_v1` 是 PC2 和 Mac 上的**候选 tar 归档**，不代表这些文件已经写入 SD。固件只在实际选择某个槽位时检查并加载对应文件，因此固件可以保留全部 60 个候选索引，而 SD 只复制用户选中的 tar。选择了一个未复制的槽位会明确报错；该槽位不得用于飞行。选择文件、写入 SD 和实际飞行均是后续的独立人工步骤。
 
+当前 `sd_manifest.json` 的 `qgc_policy_ids` 将 QGC 下拉列表限制为 S02、S03、S25–S31 的 best/final 共 18 项，默认槽位为 11（S02_best）。该字段只控制地面站可见项：仓库仍收集全部 60 个 policy，底层槽位与 CRC 索引不变，SD 也可只保留本次部署需要的文件。重复导出会保留这份选择，不会恢复全部候选项。
+
 导出后回到第 2 步的 ROS 环境再运行一次 `policy_bank.sync`，让 registry 记录新槽位。第二次导出应显示 `exported: []`，且所有文件哈希不变。
 
 PX4 改动只提交 `sunray-uav-delta-test`，`uav_ws` 改动只提交 `pc2-dev`。Mac 在推送后通过 `git pull --ff-only` 获得同一权重库。`flight_eligible` 只能由用户根据 Gazebo 结果确认；本工具不会自动标记、上传 SD 或执行实飞。
