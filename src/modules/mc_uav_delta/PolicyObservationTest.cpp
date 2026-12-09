@@ -4,6 +4,8 @@
 
 #include "policy/observation.hpp"
 #include "policy/policy.hpp"
+#include "policy/scheduling.hpp"
+#include "policy/action_filter.hpp"
 
 #include <math.h>
 
@@ -120,6 +122,145 @@ TEST(PolicyObservationTest, ActionHistoryAverageAndNativeReset)
 
 	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
 		EXPECT_FLOAT_EQ(history.mean()[i], 0.0f);
+	}
+}
+
+TEST(ScheduleConfigTest, SampleModeComputesTwoStageDividers)
+{
+	struct Expected {
+		int gyro;
+		int policy;
+		int imu_divider;
+		int native_divider;
+		int period_us;
+	};
+	const Expected cases[] = {
+		{400, 400, 1, 4, 2500},
+		{400, 200, 2, 2, 5000},
+		{400, 100, 4, 1, 10000},
+		{800, 100, 8, 1, 10000},
+	};
+
+	for (const auto &expected : cases) {
+		ScheduleConfig config{};
+		ASSERT_TRUE(makeScheduleConfig(expected.gyro, expected.policy, SchedulerMode::Sample, config));
+		EXPECT_EQ(config.policy_rate_hz, expected.policy);
+		EXPECT_EQ(config.imu_divider, expected.imu_divider);
+		EXPECT_EQ(config.native_divider, expected.native_divider);
+		EXPECT_EQ(config.period_us, expected.period_us);
+	}
+}
+
+TEST(ScheduleConfigTest, ZeroPolicyRateFollowsGyro)
+{
+	ScheduleConfig config{};
+	ASSERT_TRUE(makeScheduleConfig(500, 0, SchedulerMode::Sample, config));
+	EXPECT_EQ(config.policy_rate_hz, 500);
+	EXPECT_EQ(config.imu_divider, 1);
+	EXPECT_EQ(config.native_divider, 5);
+	EXPECT_EQ(config.period_us, 2000);
+}
+
+TEST(ScheduleConfigTest, TimerModeAllowsNonIntegralGyroRatio)
+{
+	ScheduleConfig config{};
+	ASSERT_TRUE(makeScheduleConfig(500, 200, SchedulerMode::Timer, config));
+	EXPECT_EQ(config.policy_rate_hz, 200);
+	EXPECT_EQ(config.imu_divider, 1);
+	EXPECT_EQ(config.native_divider, 2);
+	EXPECT_EQ(config.period_us, 5000);
+}
+
+TEST(ScheduleConfigTest, RejectsInvalidRates)
+{
+	ScheduleConfig config{};
+	EXPECT_FALSE(makeScheduleConfig(500, 200, SchedulerMode::Sample, config));
+	EXPECT_FALSE(makeScheduleConfig(100, 200, SchedulerMode::Timer, config));
+	EXPECT_FALSE(makeScheduleConfig(400, 150, SchedulerMode::Sample, config));
+	EXPECT_FALSE(makeScheduleConfig(400, 150, SchedulerMode::Timer, config));
+	EXPECT_FALSE(makeScheduleConfig(0, 100, SchedulerMode::Sample, config));
+	EXPECT_FALSE(makeScheduleConfig(400, 330, SchedulerMode::Timer, config));
+}
+
+TEST(ActionMovingAverageTest, FourStepWindowPrefillsAndRotates)
+{
+	ActionMovingAverage filter;
+	ASSERT_TRUE(filter.configure(4));
+	const float first[POLICY_ACTION_DIM] = {1, 2, 3, 4};
+	const float second[POLICY_ACTION_DIM] = {3, 4, 5, 6};
+	const float third[POLICY_ACTION_DIM] = {-1, 0, 1, 2};
+	const float fourth[POLICY_ACTION_DIM] = {0, 2, 4, 6};
+	const float fifth[POLICY_ACTION_DIM] = {1, 1, 1, 1};
+	float output[POLICY_ACTION_DIM] {};
+
+	filter.push(first, output);
+
+	for (int i = 0; i < 4; ++i) {
+		EXPECT_FLOAT_EQ(output[i], first[i]);
+	}
+
+	filter.push(second, output);
+	filter.push(third, output);
+	filter.push(fourth, output);
+	const float expected_fourth[POLICY_ACTION_DIM] = {0.75f, 2.0f, 3.25f, 4.5f};
+
+	for (int i = 0; i < 4; ++i) {
+		EXPECT_FLOAT_EQ(output[i], expected_fourth[i]);
+	}
+
+	filter.push(fifth, output);
+	const float expected_fifth[POLICY_ACTION_DIM] = {0.75f, 1.75f, 2.75f, 3.75f};
+
+	for (int i = 0; i < 4; ++i) {
+		EXPECT_FLOAT_EQ(output[i], expected_fifth[i]);
+	}
+}
+
+TEST(ActionMovingAverageTest, TwoStepWindowAveragesConsecutiveActions)
+{
+	ActionMovingAverage filter;
+	ASSERT_TRUE(filter.configure(2));
+	const float first[POLICY_ACTION_DIM] = {1, 0, -1, 0.5f};
+	const float second[POLICY_ACTION_DIM] = {0, 1, 0, -0.5f};
+	const float third[POLICY_ACTION_DIM] = {1, 1, 1, 1};
+	float output[POLICY_ACTION_DIM] {};
+
+	filter.push(first, output);
+	filter.push(second, output);
+	const float expected_second[POLICY_ACTION_DIM] = {0.5f, 0.5f, -0.5f, 0};
+
+	for (int i = 0; i < 4; ++i) {
+		EXPECT_FLOAT_EQ(output[i], expected_second[i]);
+	}
+
+	filter.push(third, output);
+	const float expected_third[POLICY_ACTION_DIM] = {0.5f, 1, 0.5f, 0.25f};
+
+	for (int i = 0; i < 4; ++i) {
+		EXPECT_FLOAT_EQ(output[i], expected_third[i]);
+	}
+}
+
+TEST(ActionMovingAverageTest, OneStepWindowPassesThroughAndResetPrefills)
+{
+	ActionMovingAverage filter;
+	ASSERT_TRUE(filter.configure(1));
+	const float first[POLICY_ACTION_DIM] = {1, 2, 3, 4};
+	const float second[POLICY_ACTION_DIM] = {-1, -2, -3, -4};
+	float output[POLICY_ACTION_DIM] {};
+
+	filter.push(first, output);
+	filter.push(second, output);
+
+	for (int i = 0; i < 4; ++i) {
+		EXPECT_FLOAT_EQ(output[i], second[i]);
+	}
+
+	filter.reset();
+	filter.push(first, output);
+
+	for (int i = 0; i < 4; ++i) {
+		EXPECT_FLOAT_EQ(output[i], first[i]);
 	}
 }
 
