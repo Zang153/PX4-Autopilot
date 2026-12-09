@@ -134,10 +134,18 @@ def _load_checkpoint(entry, px4_root):
 
 
 def _package_label(entry):
-    role = entry["role"]
-    stem = entry["aliases"][0] if entry["aliases"] else entry["run_id"]
-    stem = stem.removesuffix(f"_{role}")
-    return f"{stem.upper()}_{role}"
+    stem = entry.get("short_id") or entry["run_id"]
+    return f"{stem.upper()}_{entry['role']}"
+
+
+def _validate_registry_package_names(registry, packages):
+    entries = {entry["id"]: entry for entry in registry["policies"]}
+    for package in packages:
+        expected = _package_label(entries[package["id"]])
+        if package["package_id"] != expected or package["filename"] != f"{expected}.tar":
+            raise ValueError(
+                f"SD package name mismatch for {package['id']}: expected {expected}.tar"
+            )
 
 
 def _package(entry, px4_root, tar_path, slot, create):
@@ -297,6 +305,7 @@ def export_bank(px4_root, state, existing_bank=None, update_firmware=False):
     packages.sort(key=lambda package: package["slot"])
     if len({package["id"] for package in packages}) != len(packages):
         raise ValueError("duplicate policy in SD bank")
+    _validate_registry_package_names(registry, packages)
     manifest = {
         "schema": SD_SCHEMA,
         "bank": "bank_v1",

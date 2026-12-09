@@ -111,7 +111,7 @@ def test_failed_new_export_leaves_no_unregistered_tar_and_can_retry(tmp_path, mo
     assert not list(bank.glob(".export-*"))
 
 
-def test_long_run_id_fails_before_publish_and_alias_allows_retry(tmp_path):
+def test_long_run_id_fails_before_publish_and_short_id_allows_retry(tmp_path):
     px4_root = tmp_path / "PX4-Autopilot"
     firmware = px4_root / "src/modules/mc_uav_delta"
     (firmware / "policy").mkdir(parents=True)
@@ -143,6 +143,7 @@ def test_long_run_id_fails_before_publish_and_alias_allows_retry(tmp_path):
 
     manifest_path = bank / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
+    manifest["policies"][0]["short_id"] = "S20"
     manifest["policies"][0]["aliases"] = ["s20_best"]
     manifest_path.write_text(json.dumps(manifest))
     result = export_bank(px4_root, state, update_firmware=True)
@@ -178,14 +179,42 @@ def test_existing_bank_rejects_filename_escape(filename):
         _existing_rows(state, None)
 
 
-def test_package_label_does_not_repeat_alias_role():
+def test_package_label_uses_workbench_short_name_not_alias():
     entry = {
+        "short_id": "S25",
         "aliases": ["s18_best"],
         "run_id": "server-dc8042d1",
         "role": "best",
     }
-    assert _package_label(entry) == "S18_best"
-    assert _package_label({**entry, "aliases": []}) == "SERVER-DC8042D1_best"
+    assert _package_label(entry) == "S25_best"
+    assert _package_label({
+        "short_id": None,
+        "aliases": ["c100_best"],
+        "run_id": "P04",
+        "role": "best",
+    }) == "P04_best"
+
+
+def test_registry_package_names_must_match_workbench_short_name():
+    validator = export_module._validate_registry_package_names
+    entry = {
+        "id": "server-dc8042d1_best",
+        "short_id": "S25",
+        "run_id": "server-dc8042d1",
+        "role": "best",
+    }
+    registry = {"policies": [entry]}
+    validator(registry, [{
+        "id": entry["id"],
+        "package_id": "S25_best",
+        "filename": "S25_best.tar",
+    }])
+    with pytest.raises(ValueError, match=r"server-dc8042d1_best.*S25_best.tar"):
+        validator(registry, [{
+            "id": entry["id"],
+            "package_id": "S18_best",
+            "filename": "S18_best.tar",
+        }])
 
 
 def test_firmware_index_generation_is_consistent(tmp_path):

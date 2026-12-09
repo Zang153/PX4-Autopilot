@@ -1,5 +1,8 @@
 # Raw3 H32 统一策略库与全流程同步设计（2026-12-07）
 
+> 2026-12-09 后续修订：SD 部署包也已统一使用工作台唯一短名。S25/S26 不再使用 S18/S19 作为部署文件名；涉及旧部署命名的内容由 `2026-12-09-sd-workbench-short-names.md` 取代。
+
+
 ## 目标与范围
 
 在 PX4-Autopilot 的 `sunray-uav-delta-test` 分支建立统一的 raw3_h32 策略库，把 PC、PC2、server 上完成 pre+post 训练的 checkpoint 集中管理，再同步到 PC2 `uav_ws` 的 Gazebo host，并从已验证策略中生成 SD tar。

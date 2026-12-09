@@ -1817,14 +1817,14 @@
     {
       "slot": 43,
       "id": "server-dc8042d1_best",
-      "package_id": "S18_best",
-      "filename": "S18_best.tar",
-      "sd_path": "/fs/microsd/uav_delta/bank_v1/S18_best.tar",
+      "package_id": "S25_best",
+      "filename": "S25_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S25_best.tar",
       "checkpoint": "policy_bank/checkpoints/server-dc8042d1/best.pt",
       "checkpoint_sha256": "18b0674eba3587550a26364a4048e6032fce328b7ef52c3200fc7dd0c0691a57",
-      "sha256": "4512536a4da076d96127710b0c5e6ecb9f8d587f62b36de948236e98cb9c3845",
-      "tar_sha256": "4512536a4da076d96127710b0c5e6ecb9f8d587f62b36de948236e98cb9c3845",
-      "crc32_px4": "1c4cf8df",
+      "sha256": "b6b5fc453d74d799f92ab08b491f3b0e492dae84c6b6dfb758316c4b438db449",
+      "tar_sha256": "b6b5fc453d74d799f92ab08b491f3b0e492dae84c6b6dfb758316c4b438db449",
+      "crc32_px4": "a8d960b4",
       "bytes": 174080,
       "source": {
         "epochs": 500,
@@ -1854,20 +1854,20 @@
         "native_pytorch_vs_tar_example_max_abs": 8.791685104370117e-07,
         "exported_tar_replay_max_abs": 8.791685104370117e-07,
         "tolerance": 1e-05,
-        "checkpoint_name": "converted/S18_best"
+        "checkpoint_name": "converted/S25_best"
       }
     },
     {
       "slot": 44,
       "id": "server-dc8042d1_final",
-      "package_id": "S18_final",
-      "filename": "S18_final.tar",
-      "sd_path": "/fs/microsd/uav_delta/bank_v1/S18_final.tar",
+      "package_id": "S25_final",
+      "filename": "S25_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S25_final.tar",
       "checkpoint": "policy_bank/checkpoints/server-dc8042d1/final.pt",
       "checkpoint_sha256": "b9f5106c1f7d759f9b18fc35a56c539187a0284aee618b55f8dc26eb980165fe",
-      "sha256": "f46de99093df9516c9d58adbb4fac774532e18da448d12e32f17e4d010c9dbfe",
-      "tar_sha256": "f46de99093df9516c9d58adbb4fac774532e18da448d12e32f17e4d010c9dbfe",
-      "crc32_px4": "c9e8d0d0",
+      "sha256": "c8b96787a3eff9e3eb8e39b1f91679fccc1d99fd347e2010f95d3d3f3c937f24",
+      "tar_sha256": "c8b96787a3eff9e3eb8e39b1f91679fccc1d99fd347e2010f95d3d3f3c937f24",
+      "crc32_px4": "7d7d48bb",
       "bytes": 174080,
       "source": {
         "epochs": 500,
@@ -1897,20 +1897,20 @@
         "native_pytorch_vs_tar_example_max_abs": 8.791685104370117e-07,
         "exported_tar_replay_max_abs": 8.791685104370117e-07,
         "tolerance": 1e-05,
-        "checkpoint_name": "converted/S18_final"
+        "checkpoint_name": "converted/S25_final"
       }
     },
     {
       "slot": 45,
       "id": "server-3d10b050_best",
-      "package_id": "S19_best",
-      "filename": "S19_best.tar",
-      "sd_path": "/fs/microsd/uav_delta/bank_v1/S19_best.tar",
+      "package_id": "S26_best",
+      "filename": "S26_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S26_best.tar",
       "checkpoint": "policy_bank/checkpoints/server-3d10b050/best.pt",
       "checkpoint_sha256": "289aabeb8ed31f55c24e39c593d1a8c36dc4f92102d48b72ed0470a104429836",
-      "sha256": "c9499830adef568126dc92eb8cabcb8a5c747a7531a4f85b606f6e983e51f0b4",
-      "tar_sha256": "c9499830adef568126dc92eb8cabcb8a5c747a7531a4f85b606f6e983e51f0b4",
-      "crc32_px4": "763f164f",
+      "sha256": "397ef121656b2230c9e6f7c8904393c1ec2da64a363d8db614a2af341982f202",
+      "tar_sha256": "397ef121656b2230c9e6f7c8904393c1ec2da64a363d8db614a2af341982f202",
+      "crc32_px4": "74a4ff24",
       "bytes": 174080,
       "source": {
         "epochs": 500,
@@ -1940,20 +1940,20 @@
         "native_pytorch_vs_tar_example_max_abs": 9.797513484954834e-07,
         "exported_tar_replay_max_abs": 9.797513484954834e-07,
         "tolerance": 1e-05,
-        "checkpoint_name": "converted/S19_best"
+        "checkpoint_name": "converted/S26_best"
       }
     },
     {
       "slot": 46,
       "id": "server-3d10b050_final",
-      "package_id": "S19_final",
-      "filename": "S19_final.tar",
-      "sd_path": "/fs/microsd/uav_delta/bank_v1/S19_final.tar",
+      "package_id": "S26_final",
+      "filename": "S26_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S26_final.tar",
       "checkpoint": "policy_bank/checkpoints/server-3d10b050/final.pt",
       "checkpoint_sha256": "2a66da0d9b2183e550a5f174e36a541a15d45e7f9bc377eff2d9e85f54ff4424",
-      "sha256": "7b6446a5b36fdc9f828c92879e09447714d8c8f5a40424a80a33b3e0cf401cf2",
-      "tar_sha256": "7b6446a5b36fdc9f828c92879e09447714d8c8f5a40424a80a33b3e0cf401cf2",
-      "crc32_px4": "184573b5",
+      "sha256": "5523318a6271eef23079973e3dabab992ac08a495db4cb8903b76ebe07b8c3cd",
+      "tar_sha256": "5523318a6271eef23079973e3dabab992ac08a495db4cb8903b76ebe07b8c3cd",
+      "crc32_px4": "1ade9ade",
       "bytes": 174080,
       "source": {
         "epochs": 500,
@@ -1983,7 +1983,7 @@
         "native_pytorch_vs_tar_example_max_abs": 9.98377799987793e-07,
         "exported_tar_replay_max_abs": 9.98377799987793e-07,
         "tolerance": 1e-05,
-        "checkpoint_name": "converted/S19_final"
+        "checkpoint_name": "converted/S26_final"
       }
     },
     {

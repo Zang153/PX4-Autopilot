@@ -189,12 +189,20 @@
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-60243620/best.pt",
-      "display_name": "S31 Best 25D · Final90 pending",
+      "display_name": "S31 Best 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_s31_final90_2policy_20261209_032208",
+          "label": "s31_best",
+          "record_source": "SSH 采集",
+          "sha256": "cfa8d49a5f5c1dc178b820fb596460b2d8a91af535dc5434fc4f56c652bee152"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "manual_test",
+      "gazebo_status": "ready",
       "id": "server-60243620_best",
       "profiles": [
         "all"
@@ -272,12 +280,20 @@
       ],
       "backend": "raw3_h32",
       "checkpoint": "policy_bank/checkpoints/server-60243620/final.pt",
-      "display_name": "S31 Final 25D · Final90 pending",
+      "display_name": "S31 Final 25D",
       "enabled": true,
-      "final90_evidence": [],
-      "final90_status": "pending",
+      "final90_evidence": [
+        {
+          "eval_host": "PC2",
+          "eval_root": "/home/sysu/UAV_Delta_Foundation_V1/artifacts/performance_runs/raptor_raw3_s31_final90_2policy_20261209_032208",
+          "label": "s31_final",
+          "record_source": "SSH 采集",
+          "sha256": "afb3ea55484f5247a0a5eaf4fc96731af613f1607c2222052df6dfc7ae3a918e"
+        }
+      ],
+      "final90_status": "validated",
       "flight_eligible": false,
-      "gazebo_status": "manual_test",
+      "gazebo_status": "ready",
       "id": "server-60243620_final",
       "profiles": [
         "all"
@@ -932,7 +948,7 @@
         "teachers": 999,
         "training_id": "server-dc8042d1"
       },
-      "tar_package_id": "S18_best",
+      "tar_package_id": "S25_best",
       "tar_slot": 43,
       "tar_status": "banked",
       "verification": {
@@ -1023,7 +1039,7 @@
         "teachers": 999,
         "training_id": "server-dc8042d1"
       },
-      "tar_package_id": "S18_final",
+      "tar_package_id": "S25_final",
       "tar_slot": 44,
       "tar_status": "banked",
       "verification": {
@@ -1114,7 +1130,7 @@
         "teachers": 998,
         "training_id": "server-3d10b050"
       },
-      "tar_package_id": "S19_best",
+      "tar_package_id": "S26_best",
       "tar_slot": 45,
       "tar_status": "banked",
       "verification": {
@@ -1205,7 +1221,7 @@
         "teachers": 998,
         "training_id": "server-3d10b050"
       },
-      "tar_package_id": "S19_final",
+      "tar_package_id": "S26_final",
       "tar_slot": 46,
       "tar_status": "banked",
       "verification": {

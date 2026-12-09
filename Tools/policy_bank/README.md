@@ -8,10 +8,10 @@
 
 当前工作台快照对应：
 
-- registry 60 份 checkpoint；58 份已有 Final90 记录，2 份 pending；另有 14 份非 hidden 32 或其他不兼容契约，不导入。
-- Gazebo catalog 包含 58 份 validated checkpoint 和 2 份 S31 manual_test checkpoint，共 60 份；manual_test 仍保持 Final90 pending。
-- `bank_v1` 共 60 个 tar：原 50 个原字节保留，新 10 个使用槽位 51–60。
-- pending 只剩 `server-60243620_{best,final}`（S31）。两份 tar 已按用户明确要求归档到槽位 59–60，但仍保留 Final90 pending，且不自动获得飞行资格。
+- registry 60 份 checkpoint，全部已有 Final90 记录；另有 14 份非 hidden 32 或其他不兼容契约，不导入。
+- Gazebo catalog 包含全部 60 份 validated checkpoint，S31 已完成 Final90 并转为 ready。
+- `bank_v1` 共 60 个 tar；槽位 43–46 已重新导出为 `S25_*`、`S26_*`，新增 10 个使用槽位 51–60。
+- 所有 policy 保持 `flight_eligible=false`，Final90 或 tar 状态变化不会自动授予飞行资格。
 
 ## 文件与身份
 
@@ -80,7 +80,7 @@ POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 
 ## 短名分配
 
-工作台与 Gazebo 共用 `short_names.json` 中的持久分配。原 S02–S24 已全部占用，当前 S25–S31 分别绑定 `server-dc8042d1`、`server-3d10b050`、`server-318c5020`、`server-a9a4c383`、`server-0440b39f`、`server-01aa4f0b` 和 `server-60243620`，下一个空闲编号为 S32。S31 通过分配记录中的 `gazebo_review=true` 以 `manual_test` 状态加入 Gazebo，Final90 pending 保留；本次显式 tar 转换不改变其飞行资格。后续新发现 run 按最大已用编号加一分配，支持 S100 以后，不因重复同步或 checkpoint 路径变化而重新编号。
+工作台、Gazebo 与 SD 部署包共用 `short_names.json` 中的持久分配。原 S02–S24 已全部占用，当前 S25–S31 分别绑定 `server-dc8042d1`、`server-3d10b050`、`server-318c5020`、`server-a9a4c383`、`server-0440b39f`、`server-01aa4f0b` 和 `server-60243620`，下一个空闲编号为 S32。S31 最初通过分配记录中的 `gazebo_review=true` 以 `manual_test` 状态加入 Gazebo，现已在 Final90 完成后转为 ready；该状态提升不改变其飞行资格。后续新发现 run 按最大已用编号加一分配，支持 S100 以后，不因重复同步或 checkpoint 路径变化而重新编号。
 
 每项分配绑定 run ID 和 best/final SHA256。分配表的读取、编号计算和写入在同一文件锁临界区内完成，避免并发同步重复编号。同步会检查全部 completed run，包括其他 hidden；如果短名已属于另一训练，导入会失败而不是静默改名。工作台显示短名时仍保留原始 `server-<hash>`，用于详情和日志关联。
 
@@ -96,9 +96,9 @@ POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 | `server-a9a4c383_best` / `server-a9a4c383_final` | `s28_best` / `s28_final` |
 | `server-0440b39f_best` / `server-0440b39f_final` | `s29_best` / `s29_final` |
 | `server-01aa4f0b_best` / `server-01aa4f0b_final` | `s30_best` / `s30_final` |
-| `server-60243620_best` / `server-60243620_final` | `s31_best` / `s31_final`（manual_test，Final90 pending） |
+| `server-60243620_best` / `server-60243620_final` | `s31_best` / `s31_final` |
 
-旧 S18/S19 不再指向新的 hidden 32 权重。长训练 ID 若生成 tar 且没有合适的短别名，需显式分配唯一短别名以满足固件文件名长度限制。Gazebo 短名与 SD 文件名、slot 是不同命名空间；本命名调整不修改既有 tar 或上传状态。
+工作台、Gazebo、SD tar 文件名与 QGC 槽位标签共用同一套唯一短名。带 `short_id` 的新增或重新导出包，其 tar 内部 checkpoint 名称也使用相同短名；旧 1–42 包保留历史内部名称和字节，但部署文件名与 SHA 映射不变。S25/S26 分别使用 `S25_best.tar`、`S25_final.tar`、`S26_best.tar`、`S26_final.tar`，槽位保持 43–46；真正的 S18/S19 是其他 hidden 宽度的训练，绝不允许用其名称存放 S25/S26 权重。导出器优先使用 `short_id`，并拒绝发布名称与 registry 不匹配的既有包。
 
 ## 导出 SD tar
 
@@ -117,15 +117,17 @@ export CUDA_VISIBLE_DEVICES=""
 # --existing-bank /path/to/verified/bank_v1
 ```
 
-每个包都验证 checkpoint SHA256、完整 raw3 契约、参数逐字节一致、500×2 输入输出样例、原生 PyTorch/tar 回放误差 `<1e-5`、tar SHA256 和 PX4 CRC32。`bank.hpp` 与 `module.yaml` 由同一个 manifest 生成。默认只新增 validated checkpoint；本次 S31 两份 pending 是按用户明确要求单独转换，后续重复导出会保留并重新校验既有包，但不会提升其 Final90 或飞行状态。本次新增包为：
+每个包都验证 checkpoint SHA256、完整 raw3 契约、参数逐字节一致、500×2 输入输出样例、原生 PyTorch/tar 回放误差 `<1e-5`、tar SHA256 和 PX4 CRC32。`bank.hpp` 与 `module.yaml` 由同一个 manifest 生成。默认只新增 validated checkpoint；既有包会保留并重新校验，但名称必须符合工作台短名，否则导出失败且不得发布。本次新增或重新导出的包为：
 
 | 槽位 | 文件 |
 |---|---|
+| 43–44 | `S25_best.tar`、`S25_final.tar` |
+| 45–46 | `S26_best.tar`、`S26_final.tar` |
 | 51–52 | `S28_best.tar`、`S28_final.tar` |
 | 53–54 | `S29_best.tar`、`S29_final.tar` |
 | 55–56 | `S30_best.tar`、`S30_final.tar` |
 | 57–58 | `S27_best.tar`、`S27_final.tar` |
-| 59–60 | `S31_best.tar`、`S31_final.tar`（Final90 pending） |
+| 59–60 | `S31_best.tar`、`S31_final.tar` |
 
 `bank_v1` 是 PC2 和 Mac 上的**候选 tar 归档**，不代表这些文件已经写入 SD。固件只在实际选择某个槽位时检查并加载对应文件，因此固件可以保留全部 60 个候选索引，而 SD 只复制用户选中的 tar。选择了一个未复制的槽位会明确报错；该槽位不得用于飞行。选择文件、写入 SD 和实际飞行均是后续的独立人工步骤。
 

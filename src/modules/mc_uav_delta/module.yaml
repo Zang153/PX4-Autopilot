@@ -62,10 +62,10 @@ parameters:
                 40: S16_final
                 41: S17_best
                 42: S17_final
-                43: S18_best
-                44: S18_final
-                45: S19_best
-                46: S19_final
+                43: S25_best
+                44: S25_final
+                45: S26_best
+                46: S26_final
                 47: C01_best
                 48: C01_final
                 49: P06_best

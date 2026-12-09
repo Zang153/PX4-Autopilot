@@ -1,5 +1,8 @@
 # Raw3 H32 Policy Registry Implementation Plan
 
+> 2026-12-09 后续修订：SD 部署包也已统一使用工作台唯一短名。S25/S26 不再使用 S18/S19 作为部署文件名；涉及旧部署命名的内容由 `2026-12-09-sd-workbench-short-names.md` 取代。
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a PX4-hosted raw3_h32 registry that imports all eligible completed checkpoints, drives the existing single-host Gazebo backend, and exports validated SD packages without duplicating or prematurely assigning slots.
