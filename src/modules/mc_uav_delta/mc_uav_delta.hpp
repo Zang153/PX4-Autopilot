@@ -93,7 +93,6 @@ private:
 	static constexpr TI OBSERVATION_TIMEOUT_LOCAL_POSITION = 100 * 1000;
 	static constexpr TI OBSERVATION_TIMEOUT_ATTITUDE = 50 * 1000;
 	static constexpr TI TRAJECTORY_SETPOINT_TIMEOUT = 200 * 1000;
-	static constexpr TI POLICY_CONTROL_FREQUENCY_TRAINING = 100;
 
 	DEVICE device;
 	RNG rng;
