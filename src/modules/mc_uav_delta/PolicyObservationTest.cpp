@@ -1,9 +1,14 @@
 #include <gtest/gtest.h>
 
 #include <rl_tools/operations/cpu.h>
+#include <rl_tools/nn/layers/dense/operations_generic.h>
+#include <rl_tools/nn/layers/gru/operations_generic.h>
+#include <rl_tools/nn_models/sequential/operations_generic.h>
 
 #include "policy/observation.hpp"
+#undef OK
 #include "policy/policy.hpp"
+#include "policy/executor.hpp"
 #include "policy/scheduling.hpp"
 #include "policy/action_filter.hpp"
 
@@ -87,7 +92,9 @@ TEST(PolicyObservationTest, TargetYawRotationAndRaptorClipping)
 TEST(PolicyObservationTest, ActionHistoryAverageAndNativeReset)
 {
 	ActionHistory history;
+	history.setMode(PreviousActionMode::RunningMean);
 	history.reset();
+	EXPECT_EQ(history.mode(), PreviousActionMode::RunningMean);
 	const float first[POLICY_ACTION_DIM] = {1.0f, 0.0f, -1.0f, 0.5f};
 	const float second[POLICY_ACTION_DIM] = {0.0f, 1.0f, 0.0f, -0.5f};
 	const float third[POLICY_ACTION_DIM] = {1.0f, 1.0f, 1.0f, 1.0f};
@@ -122,6 +129,128 @@ TEST(PolicyObservationTest, ActionHistoryAverageAndNativeReset)
 
 	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
 		EXPECT_FLOAT_EQ(history.mean()[i], 0.0f);
+	}
+}
+
+TEST(PolicyObservationTest, ActionHistoryHoldNativeLocksAcrossIntermediateSteps)
+{
+	ActionHistory history;
+	EXPECT_EQ(history.mode(), PreviousActionMode::HoldNative);
+	history.reset();
+
+	const float zero[POLICY_ACTION_DIM] = {0.0f, 0.0f, 0.0f, 0.0f};
+	const float native0[POLICY_ACTION_DIM] = {0.2f, -0.4f, 0.6f, -0.8f};
+	const float inter1[POLICY_ACTION_DIM] = {0.9f, 0.9f, -0.9f, 0.9f};
+	const float inter2[POLICY_ACTION_DIM] = {-0.7f, 0.5f, 0.3f, -0.1f};
+	const float inter3[POLICY_ACTION_DIM] = {1.0f, -1.0f, 1.0f, -1.0f};
+	const float native1[POLICY_ACTION_DIM] = {-0.25f, 0.5f, -0.75f, 0.125f};
+
+	// Step k=0 (NATIVE): sees reset zeros.
+	history.update(zero);
+	EXPECT_EQ(history.stepsSinceNative(), 0u);
+	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+		EXPECT_FLOAT_EQ(history.mean()[i], 0.0f);
+	}
+	history.complete(true);
+	EXPECT_EQ(history.stepsSinceNative(), 0u);
+
+	// Step k=1 (INTERMEDIATE #1): latches native0 (k=0's output).
+	history.update(native0);
+	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+		EXPECT_FLOAT_EQ(history.mean()[i], native0[i]);
+	}
+	history.complete(false);
+
+	// Steps k=2, 3 (INTERMEDIATE #2, #3) and k=4 (next NATIVE): ignore inter1..3 and keep native0 locked.
+	history.update(inter1);
+	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+		EXPECT_FLOAT_EQ(history.mean()[i], native0[i]);
+	}
+	history.complete(false);
+
+	history.update(inter2);
+	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+		EXPECT_FLOAT_EQ(history.mean()[i], native0[i]);
+	}
+	history.complete(false);
+
+	history.update(inter3);
+	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+		EXPECT_FLOAT_EQ(history.mean()[i], native0[i]);
+	}
+	history.complete(true);
+	EXPECT_EQ(history.stepsSinceNative(), 0u);
+
+	// Step k=5 (INTERMEDIATE #1 of window 2): latches native1 (k=4's output).
+	history.update(native1);
+	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+		EXPECT_FLOAT_EQ(history.mean()[i], native1[i]);
+	}
+
+	// Reset zeroes the held action while preserving the configured mode.
+	history.reset();
+	EXPECT_EQ(history.mode(), PreviousActionMode::HoldNative);
+	for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+		EXPECT_FLOAT_EQ(history.mean()[i], 0.0f);
+	}
+}
+
+TEST(PolicyObservationTest, PolicyExecutorHoldNativeEndToEnd)
+{
+	using DEVICE = rl_tools::devices::DefaultCPU;
+	using TI = typename DEVICE::index_t;
+	using RNG = typename DEVICE::SPEC::RANDOM::ENGINE<>;
+	using ACTOR_BATCH = policy::TYPE::template CHANGE_BATCH_SIZE<TI, 1>;
+	using POLICY = typename ACTOR_BATCH::template CHANGE_CAPABILITY<rl_tools::nn::capability::Forward<false, false>>;
+	using TYPE_POLICY = typename POLICY::TYPE_POLICY;
+	using SPEC = PolicyExecutorSpecification<TYPE_POLICY, TI, uint64_t, POLICY,
+	      2500000ULL, 10000000ULL, true, 4, true,
+	      rl_tools::inference::executor::WarningLevelsDefault<TYPE_POLICY>, false>;
+
+	static PolicyExecutor<SPEC> exec;
+	static POLICY net;
+	DEVICE device;
+	RNG rng;
+	rl_tools::init(device, rng, 0);
+	rl_tools::init_weights(device, net, rng);
+
+	exec.action_history.setMode(PreviousActionMode::HoldNative);
+	exec.executor.force_sync_native = 4;
+	exec.executor.force_sync_native_initialized = true;
+	reset(device, exec, net, rng);
+
+	UavState state{};
+	state.attitude[0] = 1.0f;
+	UavTarget target{};
+	const float q_actual[DELTA_OBSERVATION_DIM] = {0.2f, 0.2f, 0.2f};
+	float prev_action[POLICY_ACTION_DIM] = {};
+	float latched_native[POLICY_ACTION_DIM] = {};
+
+	for (uint64_t step = 0; step < 9; ++step) {
+		// Vary angular velocity so intermediate outputs genuinely differ from native outputs.
+		state.angular_velocity[0] = 0.1f * static_cast<float>(step);
+		const auto obs = buildPolicyObservation(state, target, prev_action, q_actual);
+		PolicyAction out{};
+		const auto status = control(device, exec, (step + 1) * 2500000ULL, net, obs, out, rng);
+		ASSERT_EQ(status.source, decltype(status.source)::CONTROL);
+
+		for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+			const float fed = rl_tools::get(device, exec.executor.observation, 0, 18 + i);
+			EXPECT_FLOAT_EQ(fed, latched_native[i]) << "step=" << step << " dim=" << i;
+		}
+
+		const bool is_native = (step % 4) == 0;
+		EXPECT_EQ(status.step_type == decltype(status.step_type)::NATIVE, is_native);
+
+		if (is_native) {
+			for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+				latched_native[i] = out.action[i];
+			}
+		}
+
+		for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
+			prev_action[i] = out.action[i];
+		}
 	}
 }
 

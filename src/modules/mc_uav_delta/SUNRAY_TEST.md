@@ -100,19 +100,22 @@ MC_UAVD_Q_MAXAGE=100
 
 若保留现有机型，例如大飞机继续使用 `SYS_AUTOSTART=4001`，不要切换到 4070。只设置上述控制器参数、`param save` 并重启。无论采用哪种方式，都要检查实际机架的旋翼几何、电机输出函数、PWM/DSHOT、传感器校准、遥控器校准和位置估计配置，不能只依赖机型默认值。
 
-## 独立 policy 频率、两种调度与动作平均
+## 独立 policy 频率、两种调度、previous-action 锁定与动作平均
 
-新增三个重启后生效的参数，默认值保持原行为：
+以下四个重启后生效的参数控制双速率调度与动作处理（`MC_UAVD_PREV_ACT` 默认开启 native 锁定，以消除中间步正反馈引起的高频抖动）：
 
 ```text
 MC_UAVD_SCHED=0      # 0：角速度样本分频；1：独立 policy 定时器
 MC_UAVD_CTRL_HZ=0    # 0：policy 跟随角速度配置；其他值：100 Hz 的正整数倍
+MC_UAVD_PREV_ACT=1   # 1（默认）：10 ms 窗口内锁定上一 100 Hz native GRU 输出；0：窗口滑动平均（旧 RAPTOR 行为）
 MC_UAVD_ACT_AVG=0    # 0：直接输出原始 action；1：按 native 窗口滑动平均
 ```
 
 两种模式的 GRU native 更新率都固定为 100 Hz，`native_divider=policy_rate/100`。样本分频模式还要求 `gyro_rate/policy_rate` 为整数，并使用 `imu_divider=gyro_rate/policy_rate` 降低 UAV Delta 回调频率，PX4 原生角速度内环不受影响。400 Hz 角速度下，policy 可分别设为 400、200、100 Hz，对应 IMU 分频 1、2、4；800 Hz 角速度配 100 Hz policy 时 IMU 分频为 8。定时器模式只要求 policy 为 100 Hz 的正整数倍且不超过配置的角速度频率，因此允许 500 Hz 角速度配 200 Hz policy 这种非整除组合。
 
-定时器模式由独立 work queue 周期项读取最新角速度，不重复处理每个 IMU 样本。`uav_delta_status` 中的 `scheduler`、两级分频、`angular_velocity_sample_age_us` 和 `timer_skipped_count` 用于检查实际调度；没有新样本的 tick 不重复前向或发布动作，超过新鲜度限制时禁止控制。
+定时器模式由独立 work queue 周期项读取最新角速度，不重复处理每个 IMU 样本。`uav_delta_status` 中的 `scheduler`、两级分频、`previous_action_mode`、`angular_velocity_sample_age_us` 和 `timer_skipped_count` 用于检查实际调度；没有新样本的 tick 不重复前向或发布动作，超过新鲜度限制时禁止控制。
+
+`MC_UAVD_PREV_ACT=1`（默认）在每个 100 Hz native GRU 窗口内把喂给网络的 4 维 `previous_action`（`uav_delta_input.observation[18..21]`）锁定为上一个已提交 native 步的输出，中间步仅根据最新陀螺与状态做前向微调，不把未提交隐状态的中间步输出回灌到 `previous_action`；这与 100 Hz 训练契约一致，避免高增益抗扰策略在中间步产生 ~25 Hz 自激或 9–11 Hz 放大抖动，且不引入额外输出滤波延迟。若需在同一固件上做旧行为配对对照，可设为 `0`（窗口滑动平均）并重启飞控。
 
 `MC_UAVD_ACT_AVG=1` 对最近 `native_divider` 个原始 action 做因果滑动平均，400/200/100 Hz policy 分别平均 4/2/1 个动作，输出频率不变，近似群延迟分别为 3.75/2.5/0 ms。原始 action 仍用于 policy 的 previous-action 输入并记录在 `uav_delta_input.action`，实际发送给电机的结果记录在 `uav_delta_input.applied_action`。首次动作用于填满窗口，激活或 reset 时重新开始。该滤波不能解决平均推力过高，且会增加相位延迟；比较电机温升前必须先做短时受约束测试并确认姿态稳定裕度。
 

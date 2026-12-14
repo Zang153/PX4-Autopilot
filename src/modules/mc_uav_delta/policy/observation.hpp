@@ -205,9 +205,21 @@ inline bool deltaStateIsStale(bool sequence_set, bool stream_valid, uint64_t cur
 	       || current_time - timestamp_last_delta > max_age;
 }
 
+enum class PreviousActionMode : uint8_t {
+	RunningMean = 0,
+	HoldNative = 1,
+};
+
 class ActionHistory
 {
 public:
+	void setMode(PreviousActionMode mode)
+	{
+		_mode = mode;
+	}
+
+	PreviousActionMode mode() const { return _mode; }
+
 	void reset()
 	{
 		_steps_since_native = 0;
@@ -224,7 +236,7 @@ public:
 				_mean[i] = previous_action[i];
 			}
 
-		} else {
+		} else if (_mode == PreviousActionMode::RunningMean) {
 			for (uint32_t i = 0; i < POLICY_ACTION_DIM; ++i) {
 				_mean[i] = (_mean[i] * _steps_since_native + previous_action[i]) / (_steps_since_native + 1);
 			}
@@ -247,6 +259,7 @@ public:
 private:
 	float _mean[POLICY_ACTION_DIM] {};
 	uint32_t _steps_since_native{0};
+	PreviousActionMode _mode{PreviousActionMode::HoldNative};
 };
 
 } // namespace mc_uav_delta

@@ -204,6 +204,7 @@ private:
 	PolicyWorkItem _policy_work_item{this};
 	mc_uav_delta::ScheduleConfig _schedule_config{};
 	mc_uav_delta::SchedulerMode _scheduler_mode{mc_uav_delta::SchedulerMode::Sample};
+	mc_uav_delta::PreviousActionMode _previous_action_mode{mc_uav_delta::PreviousActionMode::HoldNative};
 	mc_uav_delta::ActionMovingAverage _action_filter;
 	uint32_t _gyro_rate_hz{0};
 	uint32_t _timer_skipped_count{0};
@@ -221,6 +222,7 @@ private:
 		(ParamInt<px4::params::MC_UAVD_SCHED>) _param_mc_uavd_sched,
 		(ParamInt<px4::params::MC_UAVD_CTRL_HZ>) _param_mc_uavd_policy_hz,
 		(ParamBool<px4::params::MC_UAVD_ACT_AVG>) _param_mc_uavd_act_avg,
+		(ParamInt<px4::params::MC_UAVD_PREV_ACT>) _param_mc_uavd_prev_act,
 		(ParamInt<px4::params::MC_UAVD_Q_MAXAGE>) _param_mc_uavd_q_maxage
 	)
 };

@@ -32,5 +32,6 @@ uint8 scheduler # 0: sample divider, 1: independent timer
 uint8 imu_divider # Angular-velocity samples per policy cycle in sample mode
 uint8 native_divider # Policy forwards per committed GRU step
 bool action_average # Native-window action averaging enabled
+uint8 previous_action_mode # 0: running mean over native window, 1: hold last native GRU action
 
 # TOPICS uav_delta_status

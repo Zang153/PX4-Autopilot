@@ -85,6 +85,18 @@ parameters:
             default: false
             reboot_required: true
             category: System
+        MC_UAVD_PREV_ACT:
+            description:
+                short: Select previous-action input mode across intermediate steps
+                long: |
+                    Hold native locks the policy previous-action observation to the last committed 100 Hz GRU action throughout each native window, preventing intermediate-step positive-feedback chatter. Running mean averages intermediate actions over the current window (legacy RAPTOR behavior).
+            type: enum
+            values:
+                0: Running mean over native window
+                1: Hold last native GRU action
+            default: 1
+            reboot_required: true
+            category: System
         MC_UAVD_Q_MAXAGE:
             description:
                 short: Maximum Delta joint feedback age

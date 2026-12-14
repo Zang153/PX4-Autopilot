@@ -248,7 +248,21 @@ bool UavDelta::init()
 		return false;
 	}
 
+	const int32_t prev_act_param = _param_mc_uavd_prev_act.get();
+
+	if (prev_act_param == static_cast<int32_t>(mc_uav_delta::PreviousActionMode::RunningMean)) {
+		_previous_action_mode = mc_uav_delta::PreviousActionMode::RunningMean;
+
+	} else if (prev_act_param == static_cast<int32_t>(mc_uav_delta::PreviousActionMode::HoldNative)) {
+		_previous_action_mode = mc_uav_delta::PreviousActionMode::HoldNative;
+
+	} else {
+		PX4_ERR("Invalid MC_UAVD_PREV_ACT: %ld", (long)prev_act_param);
+		return false;
+	}
+
 	_gyro_rate_hz = static_cast<uint32_t>(gyro_rate);
+	executor.action_history.setMode(_previous_action_mode);
 	executor.executor.force_sync_native = _schedule_config.native_divider;
 	executor.executor.force_sync_native_initialized = true;
 
@@ -257,10 +271,11 @@ bool UavDelta::init()
 		return false;
 	}
 
-	PX4_INFO("Scheduler=%s gyro=%u Hz policy=%u Hz, IMU divider=%u, native divider=%u",
+	PX4_INFO("Scheduler=%s gyro=%u Hz policy=%u Hz, IMU divider=%u, native divider=%u, prev_action=%s",
 		 _scheduler_mode == mc_uav_delta::SchedulerMode::Sample ? "sample" : "timer",
 		 (unsigned)_gyro_rate_hz, (unsigned)_schedule_config.policy_rate_hz,
-		 (unsigned)_schedule_config.imu_divider, (unsigned)_schedule_config.native_divider);
+		 (unsigned)_schedule_config.imu_divider, (unsigned)_schedule_config.native_divider,
+		 _previous_action_mode == mc_uav_delta::PreviousActionMode::HoldNative ? "hold_native" : "running_mean");
 
 	reset();
 
@@ -365,6 +380,7 @@ void UavDelta::Run()
 	status.imu_divider = _schedule_config.imu_divider;
 	status.native_divider = _schedule_config.native_divider;
 	status.action_average = _param_mc_uavd_act_avg.get();
+	status.previous_action_mode = static_cast<uint8_t>(_previous_action_mode);
 
 	_vehicle_status_sub.update(&_vehicle_status);
 
@@ -698,7 +714,9 @@ int UavDelta::print_status()
 		     _scheduler_mode == mc_uav_delta::SchedulerMode::Sample ? "sample" : "timer",
 		     (unsigned)_gyro_rate_hz, (unsigned)_schedule_config.policy_rate_hz,
 		     (unsigned)_schedule_config.imu_divider, (unsigned)_schedule_config.native_divider);
-	PX4_INFO_RAW("Action average: %s, timer skipped: %lu\n", _param_mc_uavd_act_avg.get() ? "on" : "off",
+	PX4_INFO_RAW("Action average: %s, prev_action: %s, timer skipped: %lu\n",
+		     _param_mc_uavd_act_avg.get() ? "on" : "off",
+		     _previous_action_mode == mc_uav_delta::PreviousActionMode::HoldNative ? "hold_native" : "running_mean",
 		     (unsigned long)_timer_skipped_count);
 	PX4_INFO_RAW("Native steps: %lu, intermediate steps: %lu\n", (unsigned long)native_step_count,
 		     (unsigned long)intermediate_step_count);
