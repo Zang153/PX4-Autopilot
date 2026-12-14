@@ -8,9 +8,9 @@
 
 当前工作台快照对应：
 
-- registry 60 份 checkpoint，全部已有 Final90 记录；另有 14 份非 hidden 32 或其他不兼容契约，不导入。
-- Gazebo catalog 包含全部 60 份 validated checkpoint，S31 已完成 Final90 并转为 ready。
-- `bank_v1` 共 60 个 tar；槽位 43–46 已重新导出为 `S25_*`、`S26_*`，新增 10 个使用槽位 51–60。
+- registry 70 份 checkpoint，全部已有 Final90 记录；另有 14 份非 hidden 32 或其他不兼容契约，不导入。
+- Gazebo catalog 包含全部 70 份 validated checkpoint，S31–S36 均已完成 Final90 并转为 ready。
+- `bank_v1` 共 70 个 tar；槽位 43–46 已重新导出为 `S25_*`、`S26_*`，S25–S31 的追加包使用槽位 51–60，S32–S36 的追加包使用槽位 61–70。
 - 所有 policy 保持 `flight_eligible=false`，Final90 或 tar 状态变化不会自动授予飞行资格。
 
 ## 文件与身份
@@ -80,7 +80,7 @@ POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 
 ## 短名分配
 
-工作台、Gazebo 与 SD 部署包共用 `short_names.json` 中的持久分配。原 S02–S24 已全部占用，当前 S25–S31 分别绑定 `server-dc8042d1`、`server-3d10b050`、`server-318c5020`、`server-a9a4c383`、`server-0440b39f`、`server-01aa4f0b` 和 `server-60243620`，下一个空闲编号为 S32。S31 最初通过分配记录中的 `gazebo_review=true` 以 `manual_test` 状态加入 Gazebo，现已在 Final90 完成后转为 ready；该状态提升不改变其飞行资格。后续新发现 run 按最大已用编号加一分配，支持 S100 以后，不因重复同步或 checkpoint 路径变化而重新编号。
+工作台、Gazebo 与 SD 部署包共用 `short_names.json` 中的持久分配。原 S02–S24 已全部占用，S25–S31 已分别绑定既有 C1000 训练，S32–S36 依次绑定 `server-99433f68`、`server-df1b2c40`、`server-fe9f30c6`、`server-c3520bbe` 和 `server-a4a746af`，下一个空闲编号为 S37。S31 最初通过分配记录中的 `gazebo_review=true` 以 `manual_test` 状态加入 Gazebo，现已在 Final90 完成后转为 ready；该状态提升不改变其飞行资格。后续新发现 run 按最大已用编号加一分配，支持 S100 以后，不因重复同步或 checkpoint 路径变化而重新编号。
 
 每项分配绑定 run ID 和 best/final SHA256。分配表的读取、编号计算和写入在同一文件锁临界区内完成，避免并发同步重复编号。同步会检查全部 completed run，包括其他 hidden；如果短名已属于另一训练，导入会失败而不是静默改名。工作台显示短名时仍保留原始 `server-<hash>`，用于详情和日志关联。
 
@@ -97,6 +97,11 @@ POLICY_PROFILE=server-dc8042d1_best,p01_best tools/open-delta-sim-tabs
 | `server-0440b39f_best` / `server-0440b39f_final` | `s29_best` / `s29_final` |
 | `server-01aa4f0b_best` / `server-01aa4f0b_final` | `s30_best` / `s30_final` |
 | `server-60243620_best` / `server-60243620_final` | `s31_best` / `s31_final` |
+| `server-99433f68_best` / `server-99433f68_final` | `s32_best` / `s32_final` |
+| `server-df1b2c40_best` / `server-df1b2c40_final` | `s33_best` / `s33_final` |
+| `server-fe9f30c6_best` / `server-fe9f30c6_final` | `s34_best` / `s34_final` |
+| `server-c3520bbe_best` / `server-c3520bbe_final` | `s35_best` / `s35_final` |
+| `server-a4a746af_best` / `server-a4a746af_final` | `s36_best` / `s36_final` |
 
 工作台、Gazebo、SD tar 文件名与 QGC 槽位标签共用同一套唯一短名。带 `short_id` 的新增或重新导出包，其 tar 内部 checkpoint 名称也使用相同短名；旧 1–42 包保留历史内部名称和字节，但部署文件名与 SHA 映射不变。S25/S26 分别使用 `S25_best.tar`、`S25_final.tar`、`S26_best.tar`、`S26_final.tar`，槽位保持 43–46；真正的 S18/S19 是其他 hidden 宽度的训练，绝不允许用其名称存放 S25/S26 权重。导出器优先使用 `short_id`，并拒绝发布名称与 registry 不匹配的既有包。
 
@@ -128,10 +133,15 @@ export CUDA_VISIBLE_DEVICES=""
 | 55–56 | `S30_best.tar`、`S30_final.tar` |
 | 57–58 | `S27_best.tar`、`S27_final.tar` |
 | 59–60 | `S31_best.tar`、`S31_final.tar` |
+| 61–62 | `S35_best.tar`、`S35_final.tar` |
+| 63–64 | `S36_best.tar`、`S36_final.tar` |
+| 65–66 | `S34_best.tar`、`S34_final.tar` |
+| 67–68 | `S33_best.tar`、`S33_final.tar` |
+| 69–70 | `S32_best.tar`、`S32_final.tar` |
 
-`bank_v1` 是 PC2 和 Mac 上的**候选 tar 归档**，不代表这些文件已经写入 SD。固件只在实际选择某个槽位时检查并加载对应文件，因此固件可以保留全部 60 个候选索引，而 SD 只复制用户选中的 tar。选择了一个未复制的槽位会明确报错；该槽位不得用于飞行。选择文件、写入 SD 和实际飞行均是后续的独立人工步骤。
+`bank_v1` 是 PC2 和 Mac 上的**候选 tar 归档**，不代表这些文件已经写入 SD。固件只在实际选择某个槽位时检查并加载对应文件，因此固件可以保留全部 70 个候选索引，而 SD 只复制用户选中的 tar。选择了一个未复制的槽位会明确报错；该槽位不得用于飞行。选择文件、写入 SD 和实际飞行均是后续的独立人工步骤。
 
-当前 `sd_manifest.json` 的 `qgc_policy_ids` 将 QGC 下拉列表限制为 S02、S03、S25–S31 的 best/final 共 18 项，默认槽位为 11（S02_best）。该字段只控制地面站可见项：仓库仍收集全部 60 个 policy，底层槽位与 CRC 索引不变，SD 也可只保留本次部署需要的文件。重复导出会保留这份选择，不会恢复全部候选项。
+当前 `sd_manifest.json` 的 `qgc_policy_ids` 将 QGC 下拉列表限制为 S02、S03、S25–S36 的 best/final 共 28 项，默认槽位为 11（S02_best）。该字段只控制地面站可见项：仓库仍收集全部 70 个 policy，底层槽位与 CRC 索引不变，SD 也可只保留本次部署需要的文件。重复导出会保留这份选择，不会恢复全部候选项。
 
 导出后回到第 2 步的 ROS 环境再运行一次 `policy_bank.sync`，让 registry 记录新槽位。第二次导出应显示 `exported: []`，且所有文件哈希不变。
 
