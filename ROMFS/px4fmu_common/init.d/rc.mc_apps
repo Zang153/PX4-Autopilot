@@ -52,9 +52,17 @@ then
 fi
 
 
-if param compare -s MC_RAPTOR_ENABLE 1
+if param compare -s MC_UAVD_ENABLE 1
 then
-	mc_raptor start
+	if param compare -s MC_RAPTOR_ENABLE 1
+	then
+		echo "WARN: MC_UAVD_ENABLE=1; skipping mc_raptor (single-policy mode)"
+	fi
+else
+	if param compare -s MC_RAPTOR_ENABLE 1
+	then
+		mc_raptor start
+	fi
 fi
 
 if param compare -s DELTA_FAKE_EN 1

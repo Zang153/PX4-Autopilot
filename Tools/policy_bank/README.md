@@ -145,4 +145,4 @@ export CUDA_VISIBLE_DEVICES=""
 
 导出后回到第 2 步的 ROS 环境再运行一次 `policy_bank.sync`，让 registry 记录新槽位。第二次导出应显示 `exported: []`，且所有文件哈希不变。
 
-PX4 改动只提交 `sunray-uav-delta-test`，`uav_ws` 改动只提交 `pc2-dev`。Mac 在推送后通过 `git pull --ff-only` 获得同一权重库。`flight_eligible` 只能由用户根据 Gazebo 结果确认；本工具不会自动标记、上传 SD 或执行实飞。
+PX4 与 `uav_ws` 改动均提交 `pc2-dev`（`sunray-uav-delta-test` 保留为历史只读分支）。Mac 在推送后通过 `git pull --ff-only` 获得同一权重库。`flight_eligible` 只能由用户根据 Gazebo 结果确认；本工具不会自动标记、上传 SD 或执行实飞。
