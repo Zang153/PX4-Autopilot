@@ -79,6 +79,7 @@ struct LoggerSubscription : public uORB::SubscriptionInterval {
 	{}
 
 	uint8_t msg_id{MSG_ID_INVALID};
+	uint8_t max_updates_per_poll{1};
 };
 
 class Logger : public ModuleBase, public ModuleParams

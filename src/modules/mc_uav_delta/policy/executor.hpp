@@ -70,9 +70,11 @@ auto control(DEVICE &device, PolicyExecutor<SPEC> &executor, typename SPEC::TIME
 		action.action[i] = rl_tools::get(device, executor.output, 0, i);
 	}
 
-	const bool native_step = status.source == decltype(status.source)::CONTROL
-				 && status.step_type == decltype(status.step_type)::NATIVE;
-	executor.action_history.complete(native_step);
+	if (status.source == decltype(status.source)::CONTROL) {
+		const bool native_step = status.step_type == decltype(status.step_type)::NATIVE;
+		executor.action_history.complete(native_step);
+	}
+
 	return status;
 }
 

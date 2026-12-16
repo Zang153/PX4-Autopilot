@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mocap-link"
+version = "0.1.0"
+description = "Standalone VRPN to PX4 MAVLink ground link and experiment dashboard"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "pymavlink>=2.4.40", "PyYAML>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+mocap-link = "mocap_link.cli:main"
+
+[tool.setuptools]
+packages = ["mocap_link"]

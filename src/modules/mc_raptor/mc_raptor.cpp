@@ -39,6 +39,7 @@ Raptor::Raptor(): ModuleParams(nullptr), ScheduledWorkItem(MODULE_NAME, px4::wq_
 }
 void Raptor::reset()
 {
+	_control_log.resetIntervals();
 
 	trajectory_setpoint_dt_index = 0;
 	trajectory_setpoint_dts_full = false;
@@ -230,6 +231,7 @@ bool Raptor::init()
 				return false;
 			}
 
+			_control_log.identifyCheckpoint(f);
 			fclose(f);
 		}
 
@@ -478,6 +480,7 @@ void Raptor::Run()
 		}
 	}
 
+	_control_log.beginCycle();
 	perf_count(_loop_interval_perf);
 
 	perf_begin(_loop_perf);
@@ -554,7 +557,7 @@ void Raptor::Run()
 		angular_velocity_update = true;
 	}
 
-	status.timestamp_last_vehicle_angular_velocity = current_time;
+	status.timestamp_last_vehicle_angular_velocity = timestamp_last_angular_velocity_set ? timestamp_last_angular_velocity : 0;
 	status.timestamp_sample = _vehicle_angular_velocity.timestamp_sample;
 
 	status.subscription_update_local_position = _vehicle_local_position_sub.update(&_vehicle_local_position);
@@ -564,7 +567,7 @@ void Raptor::Run()
 		timestamp_last_local_position_set = true;
 	}
 
-	status.timestamp_last_vehicle_local_position = current_time;
+	status.timestamp_last_vehicle_local_position = timestamp_last_local_position_set ? timestamp_last_local_position : 0;
 
 	status.subscription_update_attitude = _vehicle_attitude_sub.update(&_vehicle_attitude);
 
@@ -573,7 +576,7 @@ void Raptor::Run()
 		timestamp_last_attitude_set = true;
 	}
 
-	status.timestamp_last_vehicle_attitude = timestamp_last_attitude;
+	status.timestamp_last_vehicle_attitude = timestamp_last_attitude_set ? timestamp_last_attitude : 0;
 
 	trajectory_setpoint_s temp_trajectory_setpoint;
 	bool use_external_reference = !use_internal_reference;
@@ -618,6 +621,8 @@ void Raptor::Run()
 		}
 	}
 
+	status.timestamp_last_trajectory_setpoint = timestamp_last_trajectory_setpoint_set ? timestamp_last_trajectory_setpoint : 0;
+
 	constexpr bool PUBLISH_NON_COMPLETE_STATUS = true;
 
 	if (!angular_velocity_update) {
@@ -648,6 +653,7 @@ void Raptor::Run()
 
 	if ((current_time - timestamp_last_angular_velocity) > OBSERVATION_TIMEOUT_ANGULAR_VELOCITY) {
 		status.exit_reason = raptor_status_s::EXIT_REASON_ANGULAR_VELOCITY_STALE;
+		status.vehicle_angular_velocity_stale = true;
 
 		if constexpr(PUBLISH_NON_COMPLETE_STATUS) {
 			_raptor_status_pub.publish(status);
@@ -665,6 +671,7 @@ void Raptor::Run()
 
 	if ((current_time - timestamp_last_local_position) > OBSERVATION_TIMEOUT_LOCAL_POSITION) {
 		status.exit_reason = raptor_status_s::EXIT_REASON_LOCAL_POSITION_STALE;
+		status.vehicle_local_position_stale = true;
 
 		if constexpr(PUBLISH_NON_COMPLETE_STATUS) {
 			_raptor_status_pub.publish(status);
@@ -750,6 +757,7 @@ void Raptor::Run()
 
 	if ((current_time - timestamp_last_attitude) > OBSERVATION_TIMEOUT_ATTITUDE) {
 		status.exit_reason = raptor_status_s::EXIT_REASON_ATTITUDE_STALE;
+		status.vehicle_attitude_stale = true;
 
 		if constexpr(PUBLISH_NON_COMPLETE_STATUS) {
 			_raptor_status_pub.publish(status);
@@ -817,7 +825,9 @@ void Raptor::Run()
 	rl_tools::inference::applications::l2f::Action<EXECUTOR_SPEC> action;
 	observe(observation);
 	hrt_abstime nanoseconds = current_time * 1000;
+	const hrt_abstime inference_start = hrt_absolute_time();
 	auto executor_status = rl_tools::control(device, executor, nanoseconds, policy, observation, action, rng);
+	const hrt_abstime inference_end = hrt_absolute_time();
 
 	if (!executor_status.OK) {
 		if (executor_status.TIMESTAMP_INVALID) {
@@ -831,11 +841,8 @@ void Raptor::Run()
 	}
 
 	if (executor_status.source != decltype(executor_status.source)::CONTROL) {
-		// status.exit_reason = raptor_status_s::EXIT_REASON_EXECUTOR_STATUS_SOURCE_NOT_CONTROL;
-		// if constexpr(PUBLISH_NON_COMPLETE_STATUS){
-		// 	_raptor_status_pub.publish(status);
-		// }
-		// Exit early if it is not time to control
+		status.exit_reason = raptor_status_s::EXIT_REASON_EXECUTOR_STATUS_SOURCE_NOT_CONTROL;
+		_raptor_status_pub.publish(status);
 		return;
 	}
 
@@ -895,8 +902,12 @@ void Raptor::Run()
 		actuator_motors = temp;
 	}
 
+	uint64_t command_timestamp = 0;
+
 	if (status.active) {
-		_actuator_motors_pub.publish(actuator_motors);
+		if (_actuator_motors_pub.publish(actuator_motors)) {
+			command_timestamp = actuator_motors.timestamp;
+		}
 
 		if (_param_raptor_timing.get()) {
 			raptor_timing_s timing{};
@@ -907,6 +918,9 @@ void Raptor::Run()
 			_raptor_timing_pub.publish(timing);
 		}
 	}
+
+	_control_log.publish(current_time, _vehicle_angular_velocity.timestamp_sample, inference_start, inference_end,
+			     command_timestamp, status.active, executor_status, action.action, _vehicle_angular_velocity.xyz, _trajectory_setpoint.position);
 
 	perf_end(_loop_perf);
 	previous_active = next_active;

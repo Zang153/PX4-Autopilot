@@ -8,6 +8,7 @@
 
 #include <drivers/drv_hrt.h>
 #include <lib/perf/perf_counter.h>
+#include <lib/rl_tools/PolicyControlLog.hpp>
 
 #include <uORB/Publication.hpp>
 #include <uORB/Subscription.hpp>
@@ -50,6 +51,8 @@
 
 #include "policy/executor.hpp"
 #include "policy/policy.hpp"
+#include "policy/action_filter.hpp"
+#include "policy/scheduling.hpp"
 
 using namespace mc_uav_delta;
 using namespace time_literals;
@@ -90,7 +93,6 @@ private:
 	static constexpr TI OBSERVATION_TIMEOUT_LOCAL_POSITION = 100 * 1000;
 	static constexpr TI OBSERVATION_TIMEOUT_ATTITUDE = 50 * 1000;
 	static constexpr TI TRAJECTORY_SETPOINT_TIMEOUT = 200 * 1000;
-	static constexpr TI POLICY_CONTROL_FREQUENCY_TRAINING = 100;
 
 	DEVICE device;
 	RNG rng;
@@ -137,6 +139,7 @@ private:
 	uORB::Subscription _delta_arm_state_sub{ORB_ID(delta_arm_state)};
 	uORB::SubscriptionCallbackWorkItem _vehicle_angular_velocity_sub{this, ORB_ID(vehicle_angular_velocity)};
 
+	PolicyControlLog _control_log{ORB_ID(uav_delta_control)};
 	uORB::Publication<actuator_motors_s> _actuator_motors_pub{ORB_ID(actuator_motors)};
 	uORB::Publication<uav_delta_input_s> _uav_delta_input_pub{ORB_ID(uav_delta_input)};
 	uORB::Publication<uav_delta_status_s> _uav_delta_status_pub{ORB_ID(uav_delta_status)};
@@ -187,14 +190,39 @@ private:
 	mc_uav_delta::PolicyExecutor<EXECUTOR_SPEC> executor;
 	EXECUTOR_CONFIG::POLICY policy;
 
+	class PolicyWorkItem : public px4::ScheduledWorkItem
+	{
+	public:
+		explicit PolicyWorkItem(UavDelta *parent) :
+			ScheduledWorkItem(MODULE_NAME, px4::wq_configurations::rate_ctrl), _parent(parent) {}
+		void Run() override { _parent->Run(); }
+
+	private:
+		UavDelta *_parent;
+	};
+
+	PolicyWorkItem _policy_work_item{this};
+	mc_uav_delta::ScheduleConfig _schedule_config{};
+	mc_uav_delta::SchedulerMode _scheduler_mode{mc_uav_delta::SchedulerMode::Sample};
+	mc_uav_delta::PreviousActionMode _previous_action_mode{mc_uav_delta::PreviousActionMode::HoldNative};
+	mc_uav_delta::ActionMovingAverage _action_filter;
+	uint32_t _gyro_rate_hz{0};
+	uint32_t _timer_skipped_count{0};
+
 	static constexpr TI CHECKPOINT_NAME_LENGTH = 100;
 	char checkpoint_name[CHECKPOINT_NAME_LENGTH] = "n/a";
+	int32_t _policy_slot{0};
 	uint32_t native_step_count{0};
 	uint32_t intermediate_step_count{0};
 
 	DEFINE_PARAMETERS(
 		(ParamInt<px4::params::IMU_GYRO_RATEMAX>) _param_imu_gyro_ratemax,
+		(ParamInt<px4::params::MC_UAVD_POLICY>) _param_mc_uavd_policy,
 		(ParamInt<px4::params::MC_UAVD_GYRO_HZ>) _param_mc_uavd_gyro_hz,
+		(ParamInt<px4::params::MC_UAVD_SCHED>) _param_mc_uavd_sched,
+		(ParamInt<px4::params::MC_UAVD_CTRL_HZ>) _param_mc_uavd_policy_hz,
+		(ParamBool<px4::params::MC_UAVD_ACT_AVG>) _param_mc_uavd_act_avg,
+		(ParamInt<px4::params::MC_UAVD_PREV_ACT>) _param_mc_uavd_prev_act,
 		(ParamInt<px4::params::MC_UAVD_Q_MAXAGE>) _param_mc_uavd_q_maxage
 	)
 };

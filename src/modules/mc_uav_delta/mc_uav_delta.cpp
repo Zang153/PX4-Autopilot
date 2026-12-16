@@ -1,4 +1,5 @@
 #include "mc_uav_delta.hpp"
+#include "policy/bank.hpp"
 #undef OK
 
 #include <rl_tools/persist/backends/tar/operations_generic.h>
@@ -22,10 +23,13 @@ UavDelta::~UavDelta()
 
 void UavDelta::reset()
 {
+	_control_log.resetIntervals();
 	previous_trajectory_setpoint_stale = false;
 	timeout_message_sent = false;
 	native_step_count = 0;
 	intermediate_step_count = 0;
+	_timer_skipped_count = 0;
+	_action_filter.reset();
 
 	for (TI i = 0; i < POLICY_ACTION_DIM; ++i) {
 		previous_action[i] = 0.0f;
@@ -58,24 +62,31 @@ bool UavDelta::test_policy(FILE *file, TI input_offset, TI output_offset)
 			rl_tools::Tensor<rl_tools::tensor::Specification<EXECUTOR_CONFIG::TYPE_POLICY::DEFAULT, TI,
 				 rl_tools::tensor::Shape<TI, 1, EXAMPLE_OUTPUT_SPEC::SHAPE::LAST>, false>> batch_output_target;
 
-			fseek(file, input_offset + (step_i * EXAMPLE_INPUT_SPEC::STRIDE::FIRST
-						    + batch_i * EXAMPLE_INPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_INPUT_SPEC::T), SEEK_SET);
-			fread(batch_input._data, sizeof(EXAMPLE_INPUT_SPEC::T), EXAMPLE_INPUT_SPEC::SHAPE::LAST, file);
-			fseek(file, output_offset + (step_i * EXAMPLE_OUTPUT_SPEC::STRIDE::FIRST
-						     + batch_i * EXAMPLE_OUTPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_OUTPUT_SPEC::T), SEEK_SET);
-			fread(batch_output_target._data, sizeof(EXAMPLE_OUTPUT_SPEC::T), EXAMPLE_OUTPUT_SPEC::SHAPE::LAST, file);
+			const TI input_position = input_offset + (step_i * EXAMPLE_INPUT_SPEC::STRIDE::FIRST
+						  + batch_i * EXAMPLE_INPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_INPUT_SPEC::T);
+			const TI output_position = output_offset + (step_i * EXAMPLE_OUTPUT_SPEC::STRIDE::FIRST
+						   + batch_i * EXAMPLE_OUTPUT_SPEC::STRIDE::template GET<1>) * sizeof(EXAMPLE_OUTPUT_SPEC::T);
 
-			rl_tools::utils::assert_exit(device, !rl_tools::is_nan(device, batch_input), "input is nan");
+			if (fseek(file, input_position, SEEK_SET) != 0
+			    || fread(batch_input._data, sizeof(EXAMPLE_INPUT_SPEC::T), EXAMPLE_INPUT_SPEC::SHAPE::LAST, file) != EXAMPLE_INPUT_SPEC::SHAPE::LAST
+			    || fseek(file, output_position, SEEK_SET) != 0
+			    || fread(batch_output_target._data, sizeof(EXAMPLE_OUTPUT_SPEC::T), EXAMPLE_OUTPUT_SPEC::SHAPE::LAST, file) != EXAMPLE_OUTPUT_SPEC::SHAPE::LAST) {
+				PX4_ERR("Cannot read checkpoint test sequence");
+				return false;
+			}
+
+			if (rl_tools::is_nan(device, batch_input)) {
+				PX4_ERR("Invalid checkpoint test input");
+				return false;
+			}
+
 			rl_tools::evaluate_step(device, policy, batch_input, policy_state_test, test_output, buffers_test, rng, mode);
-			rl_tools::utils::assert_exit(device, !rl_tools::is_nan(device, test_output), "output is nan");
 
 			for (TI action_i = 0; action_i < POLICY_ACTION_DIM; ++action_i) {
 				accumulated_difference += rl_tools::math::abs(device.math,
 							  rl_tools::get(device, test_output, 0, action_i)
 							  - rl_tools::get(device, batch_output_target, 0, action_i));
 				++num_values;
-				rl_tools::utils::assert_exit(device, !rl_tools::math::is_nan(device.math, accumulated_difference),
-							     "output is nan");
 
 				if (batch_i == 0 && step_i == EXECUTOR_CONFIG::TEST_SEQUENCE_LENGTH_ACTUAL - 1) {
 					action.action[action_i] = rl_tools::get(device, test_output, 0, action_i);
@@ -93,7 +104,7 @@ bool UavDelta::test_policy(FILE *file, TI input_offset, TI output_offset)
 
 	constexpr float EPSILON = 1e-5f;
 
-	if (absolute_difference >= EPSILON) {
+	if (!PX4_ISFINITE(absolute_difference) || absolute_difference >= EPSILON) {
 		PX4_ERR("Checkpoint test failed with diff %.10f", (double)absolute_difference);
 		return false;
 	}
@@ -104,12 +115,16 @@ bool UavDelta::test_policy(FILE *file, TI input_offset, TI output_offset)
 
 bool UavDelta::init()
 {
-	if (!_vehicle_angular_velocity_sub.registerCallback()) {
-		PX4_ERR("vehicle_angular_velocity_sub callback registration failed");
+	_policy_slot = _param_mc_uavd_policy.get();
+	const auto *entry = policy_bank::lookup(_policy_slot);
+
+	if (entry == nullptr) {
+		PX4_ERR("Invalid MC_UAVD_POLICY: %ld", (long)_policy_slot);
 		return false;
 	}
 
-	const char *path = PX4_STORAGEDIR "/uav_delta/policy.tar";
+	char path[sizeof(PX4_STORAGEDIR "/uav_delta/bank_v1/") + sizeof(entry->filename)];
+	snprintf(path, sizeof(path), PX4_STORAGEDIR "/uav_delta/%s%s", _policy_slot == 0 ? "" : "bank_v1/", entry->filename);
 	struct stat st {};
 
 	if (stat(path, &st) != 0) {
@@ -121,6 +136,19 @@ bool UavDelta::init()
 
 	if (file == nullptr) {
 		PX4_ERR("Failed to open %s: %s", path, strerror(errno));
+		return false;
+	}
+
+	if (!_control_log.identifyCheckpoint(file)) {
+		PX4_ERR("Cannot read policy CRC: %s", path);
+		fclose(file);
+		return false;
+	}
+
+	if (_policy_slot != 0 && _control_log.checkpointCrc() != entry->crc32) {
+		PX4_ERR("Slot %ld CRC mismatch: expected %08lx, read %08lx", (long)_policy_slot,
+			(unsigned long)entry->crc32, (unsigned long)_control_log.checkpointCrc());
+		fclose(file);
 		return false;
 	}
 
@@ -155,28 +183,35 @@ bool UavDelta::init()
 	constexpr TI METADATA_BUFFER_SIZE = 256;
 	char metadata_buffer[METADATA_BUFFER_SIZE];
 	TI read_size = 0;
-	rl_tools::persist::backends::tar::get(device, reader_group.data, "actor/meta", metadata_buffer,
-					      METADATA_BUFFER_SIZE, read_size);
 	TI checkpoint_name_position = 0;
 	TI checkpoint_name_len = 0;
 
-	if (!rl_tools::persist::backends::tar::seek_in_metadata(device, metadata_buffer, METADATA_BUFFER_SIZE,
-			"checkpoint_name", checkpoint_name_position, checkpoint_name_len)) {
+	if (!rl_tools::persist::backends::tar::get(device, reader_group.data, "actor/meta", metadata_buffer,
+			METADATA_BUFFER_SIZE, read_size)
+	    || !rl_tools::persist::backends::tar::seek_in_metadata(device, metadata_buffer, read_size,
+			    "checkpoint_name", checkpoint_name_position, checkpoint_name_len) || checkpoint_name_len == 0) {
 		PX4_ERR("Failed to get checkpoint name from metadata");
 		fclose(file);
 		return false;
 	}
 
-	strncpy(checkpoint_name, metadata_buffer + checkpoint_name_position, CHECKPOINT_NAME_LENGTH - 1);
-	checkpoint_name[checkpoint_name_len < CHECKPOINT_NAME_LENGTH ? checkpoint_name_len : CHECKPOINT_NAME_LENGTH - 1] = '\0';
+	const TI name_len = math::min(checkpoint_name_len, CHECKPOINT_NAME_LENGTH - 1);
+	memcpy(checkpoint_name, metadata_buffer + checkpoint_name_position, name_len);
+	checkpoint_name[name_len] = '\0';
 	PX4_INFO("Policy loaded from file %s", path);
 
 	TI input_offset = 0;
 	TI input_size = 0;
 	TI output_offset = 0;
 	TI output_size = 0;
-	rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/input/data", input_offset, input_size);
-	rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/output/data", output_offset, output_size);
+	if (!rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/input/data", input_offset, input_size)
+	    || !rl_tools::persist::backends::tar::seek(device, reader_group.data, "example/output/data", output_offset, output_size)
+	    || input_size < EXECUTOR_CONFIG::TEST_SEQUENCE_LENGTH_ACTUAL * mc_uav_delta::policy::example::input::SPEC::STRIDE::FIRST * sizeof(float)
+	    || output_size < EXECUTOR_CONFIG::TEST_SEQUENCE_LENGTH_ACTUAL * mc_uav_delta::policy::example::output::SPEC::STRIDE::FIRST * sizeof(float)) {
+		PX4_ERR("Missing or short policy test data");
+		fclose(file);
+		return false;
+	}
 
 	if (!test_policy(file, input_offset, output_offset)) {
 		fclose(file);
@@ -184,7 +219,8 @@ bool UavDelta::init()
 	}
 
 	fclose(file);
-	PX4_INFO("Checkpoint name: %s", checkpoint_name);
+	PX4_INFO("Policy slot %ld: %s, CRC %08lx", (long)_policy_slot, checkpoint_name,
+		 (unsigned long)_control_log.checkpointCrc());
 
 	int32_t gyro_rate = _param_mc_uavd_gyro_hz.get();
 
@@ -192,16 +228,68 @@ bool UavDelta::init()
 		gyro_rate = _param_imu_gyro_ratemax.get();
 	}
 
-	if (gyro_rate <= 0 || gyro_rate % POLICY_CONTROL_FREQUENCY_TRAINING != 0) {
-		PX4_ERR("Angular velocity rate %d Hz must be a positive multiple of %d Hz", (int)gyro_rate,
-			(int)POLICY_CONTROL_FREQUENCY_TRAINING);
+	const int32_t scheduler_param = _param_mc_uavd_sched.get();
+
+	if (scheduler_param == static_cast<int32_t>(mc_uav_delta::SchedulerMode::Sample)) {
+		_scheduler_mode = mc_uav_delta::SchedulerMode::Sample;
+
+	} else if (scheduler_param == static_cast<int32_t>(mc_uav_delta::SchedulerMode::Timer)) {
+		_scheduler_mode = mc_uav_delta::SchedulerMode::Timer;
+
+	} else {
+		PX4_ERR("Invalid MC_UAVD_SCHED: %ld", (long)scheduler_param);
 		return false;
 	}
 
-	executor.executor.force_sync_native = gyro_rate / POLICY_CONTROL_FREQUENCY_TRAINING;
+	if (!mc_uav_delta::makeScheduleConfig(gyro_rate, _param_mc_uavd_policy_hz.get(), _scheduler_mode,
+					      _schedule_config)) {
+		PX4_ERR("Invalid scheduler=%ld gyro=%d Hz policy=%ld Hz", (long)scheduler_param, (int)gyro_rate,
+			(long)_param_mc_uavd_policy_hz.get());
+		return false;
+	}
+
+	const int32_t prev_act_param = _param_mc_uavd_prev_act.get();
+
+	if (prev_act_param == static_cast<int32_t>(mc_uav_delta::PreviousActionMode::RunningMean)) {
+		_previous_action_mode = mc_uav_delta::PreviousActionMode::RunningMean;
+
+	} else if (prev_act_param == static_cast<int32_t>(mc_uav_delta::PreviousActionMode::HoldNative)) {
+		_previous_action_mode = mc_uav_delta::PreviousActionMode::HoldNative;
+
+	} else {
+		PX4_ERR("Invalid MC_UAVD_PREV_ACT: %ld", (long)prev_act_param);
+		return false;
+	}
+
+	_gyro_rate_hz = static_cast<uint32_t>(gyro_rate);
+	executor.action_history.setMode(_previous_action_mode);
+	executor.executor.force_sync_native = _schedule_config.native_divider;
 	executor.executor.force_sync_native_initialized = true;
-	PX4_INFO("Angular velocity rate=%d Hz, native GRU rate=%d Hz, ratio=%d", (int)gyro_rate,
-		 (int)POLICY_CONTROL_FREQUENCY_TRAINING, (int)executor.executor.force_sync_native);
+
+	if (!_action_filter.configure(_schedule_config.native_divider)) {
+		PX4_ERR("Invalid native action window: %u", (unsigned)_schedule_config.native_divider);
+		return false;
+	}
+
+	PX4_INFO("Scheduler=%s gyro=%u Hz policy=%u Hz, IMU divider=%u, native divider=%u, prev_action=%s",
+		 _scheduler_mode == mc_uav_delta::SchedulerMode::Sample ? "sample" : "timer",
+		 (unsigned)_gyro_rate_hz, (unsigned)_schedule_config.policy_rate_hz,
+		 (unsigned)_schedule_config.imu_divider, (unsigned)_schedule_config.native_divider,
+		 _previous_action_mode == mc_uav_delta::PreviousActionMode::HoldNative ? "hold_native" : "running_mean");
+
+	reset();
+
+	if (_scheduler_mode == mc_uav_delta::SchedulerMode::Sample) {
+		_vehicle_angular_velocity_sub.set_required_updates(_schedule_config.imu_divider);
+
+		if (!_vehicle_angular_velocity_sub.registerCallback()) {
+			PX4_ERR("vehicle_angular_velocity_sub callback registration failed");
+			return false;
+		}
+
+	} else {
+		_policy_work_item.ScheduleOnInterval(_schedule_config.period_us, _schedule_config.period_us);
+	}
 
 	register_ext_component_request_s request{};
 	request.timestamp = hrt_absolute_time();
@@ -213,7 +301,6 @@ bool UavDelta::init()
 	request.request_offboard_setpoints = true;
 	_register_ext_component_request_pub.publish(request);
 
-	reset();
 	return true;
 }
 
@@ -251,6 +338,7 @@ void UavDelta::Run()
 {
 	if (should_exit()) {
 		_vehicle_angular_velocity_sub.unregisterCallback();
+		_policy_work_item.ScheduleClear();
 
 		if (mode_registered) {
 			unregister_ext_component_s request{};
@@ -279,12 +367,20 @@ void UavDelta::Run()
 		}
 	}
 
+	_control_log.beginCycle();
 	perf_count(_loop_interval_perf);
 	perf_begin(_loop_perf);
 	const hrt_abstime current_time = hrt_absolute_time();
 
 	uav_delta_status_s status{};
 	status.timestamp = current_time;
+	status.scheduler = static_cast<uint8_t>(_scheduler_mode);
+	status.gyro_rate_hz = _gyro_rate_hz;
+	status.policy_rate_hz = _schedule_config.policy_rate_hz;
+	status.imu_divider = _schedule_config.imu_divider;
+	status.native_divider = _schedule_config.native_divider;
+	status.action_average = _param_mc_uavd_act_avg.get();
+	status.previous_action_mode = static_cast<uint8_t>(_previous_action_mode);
 
 	_vehicle_status_sub.update(&_vehicle_status);
 
@@ -312,6 +408,11 @@ void UavDelta::Run()
 	}
 
 	auto finish = [&]() {
+		const uint64_t sample_age = _vehicle_angular_velocity.timestamp_sample > 0
+					   && current_time > _vehicle_angular_velocity.timestamp_sample
+					   ? current_time - _vehicle_angular_velocity.timestamp_sample : 0;
+		status.angular_velocity_sample_age_us = sample_age > UINT32_MAX ? UINT32_MAX : static_cast<uint32_t>(sample_age);
+		status.timer_skipped_count = _timer_skipped_count;
 		status.active = next_active;
 		status.can_arm = can_arm;
 		status.timestamp_last_delta_arm_state = timestamp_last_delta_arm_state;
@@ -325,8 +426,20 @@ void UavDelta::Run()
 	};
 
 	if (!_vehicle_angular_velocity_sub.update(&_vehicle_angular_velocity)) {
-		can_arm = false;
 		status.exit_reason = uav_delta_status_s::EXIT_REASON_NO_ANGULAR_VELOCITY_UPDATE;
+
+		if (_scheduler_mode == mc_uav_delta::SchedulerMode::Timer) {
+			++_timer_skipped_count;
+
+			if (timestamp_last_angular_velocity_set
+			    && (current_time - timestamp_last_angular_velocity) <= OBSERVATION_TIMEOUT_ANGULAR_VELOCITY) {
+				finish();
+				return;
+			}
+		}
+
+		can_arm = false;
+		status.vehicle_angular_velocity_stale = true;
 		finish();
 		return;
 	}
@@ -374,6 +487,7 @@ void UavDelta::Run()
 					q_actual[i] = delta_arm_state.q_actual[i];
 				}
 
+				_control_log.setArmSample(delta_arm_state.timestamp_sample, delta_arm_state.sequence);
 				timestamp_last_delta_arm_state = current_time;
 				delta_stream_valid = true;
 
@@ -485,7 +599,9 @@ void UavDelta::Run()
 	auto observation = mc_uav_delta::buildPolicyObservation(state, target, previous_action, q_actual);
 	mc_uav_delta::PolicyAction action{};
 	const hrt_abstime nanoseconds = current_time * 1000;
+	const hrt_abstime inference_start = hrt_absolute_time();
 	auto executor_status = mc_uav_delta::control(device, executor, nanoseconds, policy, observation, action, rng);
+	const hrt_abstime inference_end = hrt_absolute_time();
 
 	if (!executor_status.OK) {
 		if (executor_status.TIMESTAMP_INVALID) {
@@ -509,6 +625,12 @@ void UavDelta::Run()
 		++intermediate_step_count;
 	}
 
+	mc_uav_delta::PolicyAction applied_action = action;
+
+	if (_param_mc_uavd_act_avg.get()) {
+		_action_filter.push(action.action, applied_action.action);
+	}
+
 	uav_delta_input_s input{};
 	input.timestamp = current_time;
 	input.timestamp_sample = _vehicle_angular_velocity.timestamp_sample;
@@ -521,6 +643,7 @@ void UavDelta::Run()
 
 	for (TI i = 0; i < POLICY_ACTION_DIM; ++i) {
 		input.action[i] = action.action[i];
+		input.applied_action[i] = applied_action.action[i];
 		previous_action[i] = action.action[i];
 	}
 
@@ -532,7 +655,7 @@ void UavDelta::Run()
 
 	for (TI i = 0; i < actuator_motors_s::NUM_CONTROLS; ++i) {
 		if (i < POLICY_ACTION_DIM) {
-			actuator_motors.control[i] = (action.action[i] + 1.0f) / 2.0f;
+			actuator_motors.control[i] = (applied_action.action[i] + 1.0f) / 2.0f;
 
 		} else {
 			actuator_motors.control[i] = NAN;
@@ -545,9 +668,14 @@ void UavDelta::Run()
 	remapped.control[2] = actuator_motors.control[3];
 	remapped.control[3] = actuator_motors.control[1];
 
-	if (next_active) {
-		_actuator_motors_pub.publish(remapped);
+	uint64_t command_timestamp = 0;
+
+	if (next_active && _actuator_motors_pub.publish(remapped)) {
+		command_timestamp = remapped.timestamp;
 	}
+
+	_control_log.publish(current_time, _vehicle_angular_velocity.timestamp_sample, inference_start, inference_end,
+			     command_timestamp, next_active, executor_status, action.action, _vehicle_angular_velocity.xyz, _trajectory_setpoint.position);
 
 	finish();
 }
@@ -569,6 +697,7 @@ int UavDelta::task_spawn(int argc, char *argv[])
 	}
 
 	instance->_vehicle_angular_velocity_sub.unregisterCallback();
+	instance->_policy_work_item.ScheduleClear();
 	delete instance;
 	desc.object.store(nullptr);
 	desc.task_id = -1;
@@ -579,7 +708,16 @@ int UavDelta::print_status()
 {
 	perf_print_counter(_loop_perf);
 	perf_print_counter(_loop_interval_perf);
-	PX4_INFO_RAW("Checkpoint: %s\n", checkpoint_name);
+	PX4_INFO_RAW("Policy slot: %ld, Checkpoint: %s, CRC32: %08lx\n", (long)_policy_slot, checkpoint_name,
+		     (unsigned long)_control_log.checkpointCrc());
+	PX4_INFO_RAW("Scheduler: %s, gyro: %u Hz, policy: %u Hz, IMU divider: %u, native divider: %u\n",
+		     _scheduler_mode == mc_uav_delta::SchedulerMode::Sample ? "sample" : "timer",
+		     (unsigned)_gyro_rate_hz, (unsigned)_schedule_config.policy_rate_hz,
+		     (unsigned)_schedule_config.imu_divider, (unsigned)_schedule_config.native_divider);
+	PX4_INFO_RAW("Action average: %s, prev_action: %s, timer skipped: %lu\n",
+		     _param_mc_uavd_act_avg.get() ? "on" : "off",
+		     _previous_action_mode == mc_uav_delta::PreviousActionMode::HoldNative ? "hold_native" : "running_mean",
+		     (unsigned long)_timer_skipped_count);
 	PX4_INFO_RAW("Native steps: %lu, intermediate steps: %lu\n", (unsigned long)native_step_count,
 		     (unsigned long)intermediate_step_count);
 	PX4_INFO_RAW("Delta sequence: %lu, valid: %s\n", (unsigned long)last_delta_sequence,

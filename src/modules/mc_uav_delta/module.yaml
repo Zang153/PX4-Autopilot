@@ -9,6 +9,48 @@ parameters:
                     Start the UAV Delta controller at boot. The controller uses the RAPTOR 22D observation followed by three raw Delta joint angles.
             type: boolean
             default: false
+            reboot_required: true
+            category: System
+        MC_UAVD_POLICY:
+            description:
+                short: Select UAV Delta checkpoint at startup
+                long: |
+                    Slot 0 loads uav_delta/policy.tar. Numbered slots load the named file from
+                    uav_delta/bank_v1 on the SD card and verify the archive CRC before mode registration.
+            type: enum
+            values:
+                11: S02_best
+                12: S02_final
+                13: S03_best
+                14: S03_final
+                43: S25_best
+                44: S25_final
+                45: S26_best
+                46: S26_final
+                57: S27_best
+                58: S27_final
+                51: S28_best
+                52: S28_final
+                53: S29_best
+                54: S29_final
+                55: S30_best
+                56: S30_final
+                59: S31_best
+                60: S31_final
+                69: S32_best
+                70: S32_final
+                67: S33_best
+                68: S33_final
+                65: S34_best
+                66: S34_final
+                61: S35_best
+                62: S35_final
+                63: S36_best
+                64: S36_final
+            default: 11
+            min: 0
+            max: 70
+            reboot_required: true
             category: System
         MC_UAVD_GYRO_HZ:
             description:
@@ -19,6 +61,51 @@ parameters:
             default: 0
             min: 0
             max: 2000
+            category: System
+        MC_UAVD_SCHED:
+            description:
+                short: Select the policy scheduler
+                long: |
+                    Sample scheduling runs policy inference after an integer number of angular-velocity samples. Timer scheduling reads the newest sample from an independent periodic work item. The GRU native rate remains 100 Hz in both modes.
+            type: enum
+            values:
+                0: Angular-velocity sample divider
+                1: Independent policy timer
+            default: 0
+            reboot_required: true
+            category: System
+        MC_UAVD_CTRL_HZ:
+            description:
+                short: Policy forward and actuator command rate
+                long: |
+                    Set to 0 to follow the configured angular-velocity rate, preserving the previous behavior. Otherwise use a positive integer multiple of 100 Hz no greater than the configured angular-velocity rate. Sample scheduling additionally requires an integer angular-velocity-to-policy ratio.
+            type: int32
+            default: 0
+            min: 0
+            max: 2000
+            unit: Hz
+            reboot_required: true
+            category: System
+        MC_UAVD_ACT_AVG:
+            description:
+                short: Average motor actions over each native GRU window
+                long: |
+                    Average the most recent policy-rate/100 raw actions before publishing actuator commands. The output rate is unchanged. Raw actions remain the policy previous-action input and are logged separately in applied_action.
+            type: boolean
+            default: false
+            reboot_required: true
+            category: System
+        MC_UAVD_PREV_ACT:
+            description:
+                short: Select previous-action input mode across intermediate steps
+                long: |
+                    Hold native locks the policy previous-action observation to the last committed 100 Hz GRU action throughout each native window, preventing intermediate-step positive-feedback chatter. Running mean averages intermediate actions over the current window (legacy RAPTOR behavior).
+            type: enum
+            values:
+                0: Running mean over native window
+                1: Hold last native GRU action
+            default: 1
+            reboot_required: true
             category: System
         MC_UAVD_Q_MAXAGE:
             description:
