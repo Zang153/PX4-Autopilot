@@ -14,6 +14,14 @@ publications:
   - topic: /fmu/out/setpoint_config_reply
     type: px4_msgs::msg::SetpointConfigReply
 
+  - topic: /fmu/out/delta_arm_state
+    type: px4_msgs::msg::DeltaArmState
+    rate_limit: 50.
+
+  - topic: /fmu/out/dxl_arm_status
+    type: px4_msgs::msg::DxlArmStatus
+    rate_limit: 10.
+
   - topic: /fmu/out/mode_completed
     type: px4_msgs::msg::ModeCompleted
     rate_limit: 50.
@@ -168,6 +176,9 @@ subscriptions:
 
   - topic: /fmu/in/obstacle_distance
     type: px4_msgs::msg::ObstacleDistance
+
+  - topic: /fmu/in/delta_arm_command
+    type: px4_msgs::msg::DeltaArmCommand
 
   - topic: /fmu/in/delta_arm_state
     type: px4_msgs::msg::DeltaArmState

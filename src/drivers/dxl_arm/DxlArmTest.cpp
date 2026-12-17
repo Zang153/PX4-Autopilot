@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include "dxl_external.hpp"
 #include "dxl_protocol.hpp"
 #include "dxl_rc.hpp"
 #include "dxl_trajectory.hpp"
@@ -192,4 +193,49 @@ TEST(DxlTrajectoryTest, StopAndClockRollbackAbortPlayback)
 	EXPECT_FALSE(trajectory.active());
 	ASSERT_TRUE(trajectory.start(300000));
 	EXPECT_TRUE(trajectory.update(300000, q_target));
+}
+
+TEST(DxlExternalTest, RejectsUnauthorizedClampsAndEnforcesTimeoutHold)
+{
+	dxl::ExternalCommandGate gate;
+	float q_target[3] {1.5f, 1.5f, 1.5f};
+	const float cmd[3] {-1.0f, 0.25f, 2.0f};
+	const float q_min = -0.523599f;
+	const float q_max = 1.570796f;
+
+	EXPECT_FALSE(gate.authorized());
+	EXPECT_FALSE(gate.onCommand(1000, dxl::ExternalCommandGate::MODE_POSITION, cmd, q_min, q_max, q_target));
+	EXPECT_FLOAT_EQ(q_target[0], 1.5f);
+
+	gate.setAuthorized(true);
+	EXPECT_TRUE(gate.authorized());
+	EXPECT_FALSE(gate.active());
+
+	const float bad_nan[3] {0.0f, NAN, 0.0f};
+	EXPECT_FALSE(gate.onCommand(2000, dxl::ExternalCommandGate::MODE_POSITION, bad_nan, q_min, q_max, q_target));
+	EXPECT_FALSE(gate.active());
+
+	ASSERT_TRUE(gate.onCommand(3000, dxl::ExternalCommandGate::MODE_POSITION, cmd, q_min, q_max, q_target));
+	EXPECT_TRUE(gate.active());
+	EXPECT_FLOAT_EQ(q_target[0], q_min);
+	EXPECT_FLOAT_EQ(q_target[1], 0.25f);
+	EXPECT_FLOAT_EQ(q_target[2], q_max);
+
+	EXPECT_FALSE(gate.checkTimeout(203000, 200000));
+	EXPECT_TRUE(gate.active());
+	EXPECT_TRUE(gate.checkTimeout(203001, 200000));
+	EXPECT_FALSE(gate.active());
+	EXPECT_FLOAT_EQ(q_target[1], 0.25f);
+
+	const float next_cmd[3] {0.1f, 0.2f, 0.3f};
+	ASSERT_TRUE(gate.onCommand(204000, dxl::ExternalCommandGate::MODE_POSITION, next_cmd, q_min, q_max, q_target));
+	EXPECT_TRUE(gate.active());
+	ASSERT_TRUE(gate.onCommand(205000, dxl::ExternalCommandGate::MODE_HOLD, next_cmd, q_min, q_max, q_target));
+	EXPECT_FALSE(gate.active());
+	EXPECT_FLOAT_EQ(q_target[0], 0.1f);
+
+	ASSERT_TRUE(gate.onCommand(206000, dxl::ExternalCommandGate::MODE_POSITION, next_cmd, q_min, q_max, q_target));
+	gate.setAuthorized(false);
+	EXPECT_FALSE(gate.authorized());
+	EXPECT_FALSE(gate.active());
 }

@@ -9,6 +9,7 @@ uint8 STATE_RAISE = 1
 uint8 STATE_CENTER = 2
 uint8 STATE_DOWN = 3
 uint8 STATE_RANDOM = 4
+uint8 STATE_EXTERNAL = 5
 
 bool torque_initialized # Torque-enable write completed; not a torque register readback
 bool feedback_valid

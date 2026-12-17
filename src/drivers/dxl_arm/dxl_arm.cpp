@@ -80,6 +80,11 @@ int DxlArm::custom_command(int argc, char *argv[])
 		return PX4_OK;
 	}
 
+	if (strcmp(argv[0], "external") == 0) {
+		instance->_requested_command.store(Command::EXTERNAL);
+		return PX4_OK;
+	}
+
 	return print_usage("unknown command");
 }
 
@@ -103,6 +108,7 @@ Feedback is published as delta_arm_state in the training joint convention. CH7 u
 	PRINT_MODULE_USAGE_COMMAND_DESCR("down", "Write the configured downward angle directly");
 	PRINT_MODULE_USAGE_COMMAND_DESCR("random", "Play the fixed 60 s trajectory once from home");
 	PRINT_MODULE_USAGE_COMMAND_DESCR("hold", "Stop the trajectory and keep the current target");
+	PRINT_MODULE_USAGE_COMMAND_DESCR("external", "Authorize external delta_arm_command inputs");
 	PRINT_MODULE_USAGE_DEFAULT_COMMANDS();
 	return PX4_OK;
 }
@@ -448,7 +454,18 @@ void DxlArm::publishStatus(hrt_abstime timestamp)
 {
 	dxl_arm_status_s status{};
 	status.timestamp = timestamp;
-	status.state = _random_trajectory.active() ? dxl_arm_status_s::STATE_RANDOM : static_cast<uint8_t>(_command_mode);
+	if (_external_gate.authorized() && _external_gate.active()) {
+		status.state = dxl_arm_status_s::STATE_EXTERNAL;
+
+	} else if (_random_trajectory.active()) {
+		status.state = dxl_arm_status_s::STATE_RANDOM;
+
+	} else if (_external_gate.authorized()) {
+		status.state = dxl_arm_status_s::STATE_HOLD;
+
+	} else {
+		status.state = static_cast<uint8_t>(_command_mode);
+	}
 	status.torque_initialized = _torque_ready;
 	status.feedback_valid = _feedback_valid;
 	status.trajectory_active = _random_trajectory.active();
@@ -472,12 +489,16 @@ void DxlArm::publishStatus(hrt_abstime timestamp)
 
 void DxlArm::updateRc(hrt_abstime timestamp)
 {
-	auto invalidate = [&]() {
+	auto invalidate = [&](bool revoke_external) {
 		_rc_mode = dxl::RcMode::UNKNOWN;
+
+		if (revoke_external) {
+			_external_gate.setAuthorized(false);
+		}
 	};
 
 	if (_param_rc_channel.get() <= 0) {
-		invalidate();
+		invalidate(false);
 		return;
 	}
 
@@ -487,21 +508,21 @@ void DxlArm::updateRc(hrt_abstime timestamp)
 
 	if (!_input_rc_seen || timestamp - _input_rc.timestamp_last_signal >= 250000
 	    || _input_rc.rc_lost || _input_rc.rc_failsafe) {
-		invalidate();
+		invalidate(true);
 		return;
 	}
 
 	const int channel = _param_rc_channel.get();
 
 	if (channel <= 0 || channel > _input_rc.channel_count || channel > input_rc_s::RC_INPUT_MAX_CHANNELS) {
-		invalidate();
+		invalidate(true);
 		return;
 	}
 
 	const dxl::RcMode mode = dxl::rcModeFromChannel(_input_rc.values[channel - 1]);
 
 	if (mode == dxl::RcMode::UNKNOWN) {
-		invalidate();
+		invalidate(true);
 		return;
 	}
 
@@ -517,7 +538,7 @@ void DxlArm::updateRc(hrt_abstime timestamp)
 		break;
 
 	case dxl::RcMode::UP:
-		requestCommand(Command::RANDOM);
+		requestCommand(_param_up_mode.get() == 0 ? Command::RANDOM : Command::EXTERNAL);
 		break;
 
 	case dxl::RcMode::DOWN:
@@ -531,6 +552,10 @@ void DxlArm::updateRc(hrt_abstime timestamp)
 
 bool DxlArm::requestCommand(Command command)
 {
+	if (command != Command::EXTERNAL) {
+		_external_gate.setAuthorized(false);
+	}
+
 	if (command == Command::RANDOM) {
 		if (!_random_trajectory.start(hrt_absolute_time())) {
 			return false;
@@ -555,6 +580,14 @@ bool DxlArm::requestCommand(Command command)
 	if (command == Command::HOLD) {
 		_command_mode = dxl::RcMode::UNKNOWN;
 		_torque_requested = true;
+		return true;
+	}
+
+	if (command == Command::EXTERNAL) {
+		_external_gate.setAuthorized(true);
+		_command_mode = dxl::RcMode::UP;
+		_torque_requested = true;
+		PX4_INFO("External Delta arm command mode authorized");
 		return true;
 	}
 
@@ -592,6 +625,18 @@ bool DxlArm::requestCommand(Command command)
 	return true;
 }
 
+void DxlArm::updateExternalCommand(hrt_abstime timestamp)
+{
+	delta_arm_command_s cmd{};
+
+	while (_delta_arm_command_sub.update(&cmd)) {
+		_external_gate.onCommand(timestamp, cmd.mode, cmd.q_target, _param_q_min.get(), _param_q_max.get(), _q_target);
+	}
+
+	const hrt_abstime timeout_us = static_cast<hrt_abstime>(_param_ext_timeout.get()) * 1000;
+	_external_gate.checkTimeout(timestamp, timeout_us);
+}
+
 void DxlArm::processRequests()
 {
 	const int command = _requested_command.load();
@@ -626,12 +671,21 @@ void DxlArm::run()
 
 		if (now >= next_feedback) {
 			const bool valid = readFeedback();
-			publishFeedback(valid, hrt_absolute_time());
-			next_feedback = hrt_absolute_time() + 1000000 / _param_feedback_rate.get();
+			const hrt_abstime fb_now = hrt_absolute_time();
+			publishFeedback(valid, fb_now);
+			const hrt_abstime fb_period = 1000000 / _param_feedback_rate.get();
+
+			if (next_feedback == 0 || fb_now >= next_feedback + fb_period) {
+				next_feedback = fb_now + fb_period;
+
+			} else {
+				next_feedback += fb_period;
+			}
 		}
 
 		processRequests();
 		now = hrt_absolute_time();
+		updateExternalCommand(now);
 
 		if (_random_trajectory.active()) {
 			_random_trajectory.update(now, _q_target);
@@ -659,7 +713,7 @@ void DxlArm::run()
 			next_status = now + 100000;
 		}
 
-		px4_usleep(2000);
+		px4_usleep(1000);
 	}
 
 	closePort();
@@ -667,8 +721,16 @@ void DxlArm::run()
 
 const char *DxlArm::stateName() const
 {
+	if (_external_gate.authorized() && _external_gate.active()) {
+		return "external";
+	}
+
 	if (_random_trajectory.active()) {
 		return "random";
+	}
+
+	if (_external_gate.authorized()) {
+		return "hold";
 	}
 
 	switch (_command_mode) {
@@ -690,6 +752,8 @@ int DxlArm::print_status()
 		 (unsigned long)_feedback_period_us, (unsigned long)_read_latency_us);
 	PX4_INFO("read errors: %lu, write errors: %lu, RC mode: %d", (unsigned long)_read_errors,
 		 (unsigned long)_write_errors, static_cast<int>(_rc_mode));
+	PX4_INFO("external: %s, active: %s", _external_gate.authorized() ? "authorized" : "blocked",
+		 _external_gate.active() ? "yes" : "no");
 	return PX4_OK;
 }
 

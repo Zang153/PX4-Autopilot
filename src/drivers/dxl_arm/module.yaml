@@ -103,3 +103,21 @@ parameters:
             default: 7
             min: 0
             max: 18
+        DXL_UP_MODE:
+            description:
+                short: Action when CH7 is in the UP position
+                long: |
+                    Select whether CH7 UP plays the built-in 60 s random trajectory or authorizes external ROS 2 delta_arm_command inputs.
+            type: enum
+            values:
+                0: Built-in random trajectory
+                1: External ROS 2 command
+            default: 1
+        DXL_EXT_TIMEOUT:
+            description:
+                short: Timeout before holding last external Delta arm target
+            type: int32
+            default: 200
+            min: 50
+            max: 2000
+            unit: ms

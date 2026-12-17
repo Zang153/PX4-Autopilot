@@ -241,6 +241,7 @@ void LoggedTopics::add_default_topics()
 	add_topic("uav_delta_control", 10);
 # if defined(CONFIG_DRIVERS_DXL_ARM)
 	add_topic("dxl_arm_status", 20);
+	add_optional_topic("delta_arm_command");
 # endif
 #endif
 #if defined(CONFIG_MODULES_MC_RAPTOR)

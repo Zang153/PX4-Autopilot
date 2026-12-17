@@ -259,6 +259,7 @@ set(msg_files
 	versioned/AuxGlobalPosition.msg
 	versioned/BatteryStatus.msg
 	versioned/ConfigOverrides.msg
+	versioned/DeltaArmCommand.msg
 	versioned/DeltaArmState.msg
 	versioned/DxlArmStatus.msg
 	versioned/FixedWingLateralSetpoint.msg

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dxl_external.hpp"
 #include "dxl_protocol.hpp"
 #include "dxl_rc.hpp"
 #include "dxl_trajectory.hpp"
@@ -14,6 +15,7 @@
 
 #include <uORB/Publication.hpp>
 #include <uORB/Subscription.hpp>
+#include <uORB/topics/delta_arm_command.h>
 #include <uORB/topics/delta_arm_state.h>
 #include <uORB/topics/dxl_arm_status.h>
 #include <uORB/topics/input_rc.h>
@@ -42,6 +44,7 @@ private:
 		DOWN = 3,
 		HOLD = 4,
 		RANDOM = 5,
+		EXTERNAL = 6,
 	};
 
 	bool openPort();
@@ -62,6 +65,7 @@ private:
 	void publishFeedback(bool valid, hrt_abstime timestamp);
 	void publishStatus(hrt_abstime timestamp);
 	void updateRc(hrt_abstime timestamp);
+	void updateExternalCommand(hrt_abstime timestamp);
 	void processRequests();
 	bool requestCommand(Command command);
 	const char *stateName() const;
@@ -88,9 +92,11 @@ private:
 	dxl::RcMode _rc_mode{dxl::RcMode::UNKNOWN};
 	dxl::RcMode _command_mode{dxl::RcMode::UNKNOWN};
 	dxl::RandomTrajectory _random_trajectory;
+	dxl::ExternalCommandGate _external_gate;
 	hrt_abstime _next_command{0};
 
 	uORB::Subscription _parameter_update_sub{ORB_ID(parameter_update)};
+	uORB::Subscription _delta_arm_command_sub{ORB_ID(delta_arm_command)};
 	uORB::Subscription _input_rc_sub{ORB_ID(input_rc)};
 	uORB::Publication<delta_arm_state_s> _delta_arm_state_pub{ORB_ID(delta_arm_state)};
 	uORB::Publication<dxl_arm_status_s> _dxl_arm_status_pub{ORB_ID(dxl_arm_status)};
@@ -110,6 +116,8 @@ private:
 		(ParamFloat<px4::params::DXL_Q_MAX>) _param_q_max,
 		(ParamInt<px4::params::DXL_FB_HZ>) _param_feedback_rate,
 		(ParamInt<px4::params::DXL_CMD_HZ>) _param_command_rate,
-		(ParamInt<px4::params::DXL_RC_CHANNEL>) _param_rc_channel
+		(ParamInt<px4::params::DXL_RC_CHANNEL>) _param_rc_channel,
+		(ParamInt<px4::params::DXL_UP_MODE>) _param_up_mode,
+		(ParamInt<px4::params::DXL_EXT_TIMEOUT>) _param_ext_timeout
 	)
 };
