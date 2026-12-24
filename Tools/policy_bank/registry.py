@@ -151,6 +151,23 @@ def _entry(run, role, checkpoint, destination, local_host, source_resolver, mirr
     }
 
 
+def _is_raw3_h32_run(run):
+    config = run.get("config") or {}
+    if config.get("hidden_dim") != 32:
+        return False
+    profile = config.get("delta_observation_profile")
+    if profile is not None and profile != "q_raw":
+        return False
+    student = run.get("student") or {}
+    arch = student.get("architecture")
+    if arch is not None and arch not in ("GRU", "GRU H32"):
+        return False
+    joint_dim = student.get("joint_dim")
+    if joint_dim is not None and joint_dim != 3:
+        return False
+    return True
+
+
 def import_state(state, px4_root, local_host="PC2", source_resolver=None, mirror_catalog=None):
     root = Path(px4_root).expanduser().resolve()
     short_names = allocate_short_names(state, root)
@@ -179,7 +196,7 @@ def import_state(state, px4_root, local_host="PC2", source_resolver=None, mirror
     for run in state.get("runs", []):
         if run.get("status") != "completed":
             continue
-        if run.get("config", {}).get("hidden_dim") != 32:
+        if not _is_raw3_h32_run(run):
             out_of_scope += sum(
                 role in run.get("checkpoints", {}) for role in ("best", "final")
             )

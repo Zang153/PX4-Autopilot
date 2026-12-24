@@ -10,7 +10,7 @@ struct Entry {
 	uint32_t crc32;
 };
 
-// Slot 0 keeps the historical user-supplied archive. Slots 1..70 pin the exact bank_v1 tar bytes.
+// Slot 0 keeps the historical user-supplied archive. Slots 1..74 pin the exact bank_v1 tar bytes.
 inline constexpr Entry entries[] = {
 	{"policy.tar", 0},
 	{"P01_best.tar", 0x8d5a3d8au},
@@ -83,9 +83,13 @@ inline constexpr Entry entries[] = {
 	{"S33_final.tar", 0x8a46ca3fu},
 	{"S32_best.tar", 0xb8eca974u},
 	{"S32_final.tar", 0x87313a6fu},
+	{"S49_best.tar", 0x787c5928u},
+	{"S49_final.tar", 0x2c816309u},
+	{"S46_best.tar", 0x47b577ddu},
+	{"S46_final.tar", 0x15b16f90u},
 };
 
-static_assert(sizeof(entries) / sizeof(entries[0]) == 71);
+static_assert(sizeof(entries) / sizeof(entries[0]) == 75);
 
 inline constexpr const Entry *lookup(int32_t slot)
 {

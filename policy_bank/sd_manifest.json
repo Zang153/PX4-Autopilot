@@ -3017,6 +3017,178 @@
         "tolerance": 1e-05,
         "checkpoint_name": "converted/S32_final"
       }
+    },
+    {
+      "slot": 71,
+      "id": "server-ce18ae4f_best",
+      "package_id": "S49_best",
+      "filename": "S49_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S49_best.tar",
+      "checkpoint": "policy_bank/checkpoints/server-ce18ae4f/best.pt",
+      "checkpoint_sha256": "4e221d0ae8f20f3aacb98a4f9110039c84f08c9fd22de77f001ca366c221666c",
+      "sha256": "92e4829ec7689072d50d11c165dcf6b172ed24ba84f8049754dfa289f0fbba7f",
+      "tar_sha256": "92e4829ec7689072d50d11c165dcf6b172ed24ba84f8049754dfa289f0fbba7f",
+      "crc32_px4": "787c5928",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "server-ce18ae4f",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/auto_research_5day_20261220/experiments/p2_3d_flat_h32/student/best.pt",
+        "teachers": 961,
+        "training_id": "server-ce18ae4f"
+      },
+      "epoch": 486,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "dd3d0dd7e26a70240ca556d2f4ae4fcf6dec422d1a763002a2d4efb07975bccf",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 8.605420589447021e-07,
+        "exported_tar_replay_max_abs": 8.605420589447021e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S49_best"
+      }
+    },
+    {
+      "slot": 72,
+      "id": "server-ce18ae4f_final",
+      "package_id": "S49_final",
+      "filename": "S49_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S49_final.tar",
+      "checkpoint": "policy_bank/checkpoints/server-ce18ae4f/final.pt",
+      "checkpoint_sha256": "d527de5c3191f2d4d50aa1e04fdb500f96df321912bf0e6ab0439197ddf9dfff",
+      "sha256": "2ce236397c2e4f88f36f0cb1c76b7a581b6165f0b1a3d5e59cc2b4d15bdda278",
+      "tar_sha256": "2ce236397c2e4f88f36f0cb1c76b7a581b6165f0b1a3d5e59cc2b4d15bdda278",
+      "crc32_px4": "2c816309",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "server-ce18ae4f",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/auto_research_5day_20261220/experiments/p2_3d_flat_h32/student/final.pt",
+        "teachers": 961,
+        "training_id": "server-ce18ae4f"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "b3bbe46d6756b5eed26da128f115b802831bfeb8d10ac7e9a81d518d2b3bbbd0",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.599592208862305e-07,
+        "exported_tar_replay_max_abs": 7.599592208862305e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S49_final"
+      }
+    },
+    {
+      "slot": 73,
+      "id": "server-c122f475_best",
+      "package_id": "S46_best",
+      "filename": "S46_best.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S46_best.tar",
+      "checkpoint": "policy_bank/checkpoints/server-c122f475/best.pt",
+      "checkpoint_sha256": "89d690842e83937e011ea98925dd156f9c8db0e4153d03ec569b3d7d5d1a1c36",
+      "sha256": "a7e0df65738afbafe4d6881176213f66dfb6f8fec91530e3e1c645c9e00845a1",
+      "tar_sha256": "a7e0df65738afbafe4d6881176213f66dfb6f8fec91530e3e1c645c9e00845a1",
+      "crc32_px4": "47b577dd",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "best",
+        "run": "server-c122f475",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/p1_c1000_att02_act15_ddp8_padded_e500_20261218/student/best.pt",
+        "teachers": 975,
+        "training_id": "server-c122f475"
+      },
+      "epoch": 419,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "b3c50d13e9b03a67c0c2b1dbdf8f4c66f9efba58310bb368cc22dd7bb7d54497",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.674098014831543e-07,
+        "exported_tar_replay_max_abs": 7.674098014831543e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S46_best"
+      }
+    },
+    {
+      "slot": 74,
+      "id": "server-c122f475_final",
+      "package_id": "S46_final",
+      "filename": "S46_final.tar",
+      "sd_path": "/fs/microsd/uav_delta/bank_v1/S46_final.tar",
+      "checkpoint": "policy_bank/checkpoints/server-c122f475/final.pt",
+      "checkpoint_sha256": "bc17f517b0c10d4bef41beb2b75741284be7d0aa8da5df998456a6f41ee67b7b",
+      "sha256": "b12d294643ca9085f083f1ed72719f87725c455c539f37c86a3bb9a397b236f7",
+      "tar_sha256": "b12d294643ca9085f083f1ed72719f87725c455c539f37c86a3bb9a397b236f7",
+      "crc32_px4": "15b16f90",
+      "bytes": 174080,
+      "source": {
+        "epochs": 500,
+        "role": "final",
+        "run": "server-c122f475",
+        "source_host": "server",
+        "source_path": "/home/zangyx/uav_delta_artifacts/runs/p1_c1000_att02_act15_ddp8_padded_e500_20261218/student/final.pt",
+        "teachers": 975,
+        "training_id": "server-c122f475"
+      },
+      "epoch": 499,
+      "verification": {
+        "weights_exact": true,
+        "actor_sha256": "f91ecbbdb94cc44afe47c1d3eac56712d11ce910cad76aee6ec66b6d1d7d8956",
+        "example_input_shape": [
+          500,
+          2,
+          25
+        ],
+        "example_output_shape": [
+          500,
+          2,
+          4
+        ],
+        "example_steps": 500,
+        "parallel_episodes": 2,
+        "native_pytorch_vs_tar_example_max_abs": 7.711350917816162e-07,
+        "exported_tar_replay_max_abs": 7.711350917816162e-07,
+        "tolerance": 1e-05,
+        "checkpoint_name": "converted/S46_final"
+      }
     }
   ],
   "qgc_policy_ids": [
@@ -3047,6 +3219,10 @@
     "server-c3520bbe_best",
     "server-c3520bbe_final",
     "server-a4a746af_best",
-    "server-a4a746af_final"
+    "server-a4a746af_final",
+    "server-c122f475_best",
+    "server-c122f475_final",
+    "server-ce18ae4f_best",
+    "server-ce18ae4f_final"
   ]
 }

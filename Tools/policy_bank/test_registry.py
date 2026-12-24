@@ -294,3 +294,76 @@ def test_matching_local_mirrors_do_not_require_ssh(tmp_path):
     )
     assert result.total == 2
     assert result.pending == 1
+
+def test_non_raw3_h32_runs_get_short_names_but_are_out_of_scope(tmp_path):
+    state = {
+        "runs": [
+            {
+                "id": "server-00000001",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32, "delta_observation_profile": "q_dq_raw"},
+                "checkpoints": {
+                    "best": fixture_checkpoint("s02/best.pt"),
+                    "final": fixture_checkpoint("s02/final.pt"),
+                },
+            },
+            {
+                "id": "server-00000002",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32, "delta_observation_profile": "none"},
+                "checkpoints": {
+                    "best": fixture_checkpoint("s03/best.pt"),
+                    "final": fixture_checkpoint("s03/final.pt"),
+                },
+            },
+            {
+                "id": "server-00000003",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32, "delta_observation_profile": "q_raw"},
+                "student": {"architecture": "MLP", "joint_dim": 3},
+                "checkpoints": {
+                    "best": fixture_checkpoint("p04/best.pt"),
+                    "final": fixture_checkpoint("p04/final.pt"),
+                },
+            },
+            {
+                "id": "server-00000004",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32, "delta_observation_profile": "q_raw"},
+                "student": {"architecture": "GRU", "joint_dim": 0},
+                "checkpoints": {
+                    "best": fixture_checkpoint("server-318c5020/best.pt"),
+                    "final": fixture_checkpoint("server-318c5020/final.pt"),
+                },
+            },
+            {
+                "id": "server-00000005",
+                "host": "PC2",
+                "status": "completed",
+                "config": {"hidden_dim": 32, "delta_observation_profile": "q_raw"},
+                "student": {"architecture": "GRU", "joint_dim": 3},
+                "checkpoints": {
+                    "best": fixture_checkpoint("s02/best.pt"),
+                    "final": fixture_checkpoint("s02/final.pt"),
+                },
+            },
+        ]
+    }
+    result = import_state(state, tmp_path, local_host="PC2")
+    assert result.total == 2
+    assert result.out_of_scope == 8
+    manifest = json.loads((tmp_path / "policy_bank/manifest.json").read_text())
+    assert [p["run_id"] for p in manifest["policies"]] == ["server-00000005", "server-00000005"]
+    short_names = json.loads((tmp_path / "policy_bank/short_names.json").read_text())["policies"]
+    assert [r["run_id"] for r in short_names] == [
+        "server-00000001",
+        "server-00000002",
+        "server-00000003",
+        "server-00000004",
+        "server-00000005",
+    ]
+    assert [r["short_id"] for r in short_names] == ["S01", "S02", "S03", "S04", "S05"]

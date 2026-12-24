@@ -47,9 +47,13 @@ parameters:
                 62: S35_final
                 63: S36_best
                 64: S36_final
+                73: S46_best
+                74: S46_final
+                71: S49_best
+                72: S49_final
             default: 11
             min: 0
-            max: 70
+            max: 74
             reboot_required: true
             category: System
         MC_UAVD_GYRO_HZ:
