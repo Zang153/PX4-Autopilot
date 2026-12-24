@@ -239,3 +239,53 @@ TEST(DxlExternalTest, RejectsUnauthorizedClampsAndEnforcesTimeoutHold)
 	EXPECT_FALSE(gate.authorized());
 	EXPECT_FALSE(gate.active());
 }
+
+TEST(DxlProtocolTest, BaudCodeRoundTripAndRejectsUnsupported)
+{
+	uint8_t code = 0;
+	ASSERT_TRUE(dxl::baudToCode(57600, code));
+	EXPECT_EQ(code, 1u);
+	EXPECT_EQ(dxl::codeToBaud(code), 57600);
+
+	ASSERT_TRUE(dxl::baudToCode(115200, code));
+	EXPECT_EQ(code, 2u);
+	EXPECT_EQ(dxl::codeToBaud(code), 115200);
+
+	ASSERT_TRUE(dxl::baudToCode(1000000, code));
+	EXPECT_EQ(code, 3u);
+	EXPECT_EQ(dxl::codeToBaud(code), 1000000);
+
+	EXPECT_FALSE(dxl::baudToCode(9600, code));
+	EXPECT_FALSE(dxl::baudToCode(2000000, code));
+	EXPECT_EQ(dxl::codeToBaud(0), 0);
+	EXPECT_EQ(dxl::codeToBaud(4), 0);
+}
+
+TEST(DxlProtocolTest, ReadPacketHasValidLayoutAndCrc)
+{
+	uint8_t packet[24] {};
+	const size_t length = dxl::buildRead(2, dxl::BAUD_RATE_ADDRESS, 4, packet, sizeof(packet));
+	ASSERT_EQ(length, 14u);
+	EXPECT_EQ(packet[4], 2u);
+	EXPECT_EQ(packet[7], dxl::READ);
+	EXPECT_EQ(packet[8], 8u);
+	EXPECT_EQ(packet[9], 0u);
+	EXPECT_EQ(packet[10], 4u);
+	EXPECT_EQ(packet[11], 0u);
+	const uint16_t received_crc = packet[12] | (static_cast<uint16_t>(packet[13]) << 8);
+	EXPECT_EQ(received_crc, dxl::crc16(packet, 12));
+}
+
+TEST(DxlProtocolTest, WriteUint8PacketHasValidLayoutAndCrc)
+{
+	uint8_t packet[24] {};
+	const size_t length = dxl::buildWriteUint8(3, dxl::BAUD_RATE_ADDRESS, 3, packet, sizeof(packet));
+	ASSERT_EQ(length, 13u);
+	EXPECT_EQ(packet[4], 3u);
+	EXPECT_EQ(packet[7], dxl::WRITE);
+	EXPECT_EQ(packet[8], 8u);
+	EXPECT_EQ(packet[9], 0u);
+	EXPECT_EQ(packet[10], 3u);
+	const uint16_t received_crc = packet[11] | (static_cast<uint16_t>(packet[12]) << 8);
+	EXPECT_EQ(received_crc, dxl::crc16(packet, 11));
+}

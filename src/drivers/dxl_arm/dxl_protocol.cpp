@@ -78,6 +78,49 @@ size_t buildPacket(uint8_t id, uint8_t instruction, const uint8_t *params, size_
 	return index;
 }
 
+bool baudToCode(int32_t baud, uint8_t &code)
+{
+	switch (baud) {
+	case 57600: code = 1; return true;
+	case 115200: code = 2; return true;
+	case 1000000: code = 3; return true;
+	default: return false;
+	}
+}
+
+int32_t codeToBaud(uint8_t code)
+{
+	switch (code) {
+	case 1: return 57600;
+	case 2: return 115200;
+	case 3: return 1000000;
+	default: return 0;
+	}
+}
+
+size_t buildRead(uint8_t id, uint16_t address, uint16_t data_length,
+		 uint8_t *output, size_t output_size)
+{
+	uint8_t params[4] = {
+		static_cast<uint8_t>(address & 0xFF),
+		static_cast<uint8_t>(address >> 8),
+		static_cast<uint8_t>(data_length & 0xFF),
+		static_cast<uint8_t>(data_length >> 8)
+	};
+	return buildPacket(id, READ, params, sizeof(params), output, output_size);
+}
+
+size_t buildWriteUint8(uint8_t id, uint16_t address, uint8_t value,
+		       uint8_t *output, size_t output_size)
+{
+	uint8_t params[3] = {
+		static_cast<uint8_t>(address & 0xFF),
+		static_cast<uint8_t>(address >> 8),
+		value
+	};
+	return buildPacket(id, WRITE, params, sizeof(params), output, output_size);
+}
+
 size_t buildSyncRead(const uint8_t ids[3], uint16_t address, uint8_t data_length,
 		     uint8_t *output, size_t output_size)
 {

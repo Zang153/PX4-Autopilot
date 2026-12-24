@@ -7,6 +7,8 @@
 #include <fcntl.h>
 #include <math.h>
 #include <poll.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <termios.h>
 #include <unistd.h>
@@ -44,6 +46,67 @@ int DxlArm::task_spawn(int argc, char *argv[])
 
 	desc.task_id = task_id;
 	return PX4_OK;
+}
+
+int DxlArm::submitBenchOp(BenchOp op, int32_t target_baud, int32_t rtd)
+{
+	if (_bench_state.load() != BENCH_IDLE) {
+		PX4_ERR("dxl_arm bench operation already in progress");
+		return PX4_ERROR;
+	}
+
+	_bench_op = op;
+	_bench_target_baud = target_baud;
+	_bench_rtd = rtd;
+	_bench_result = BenchResult{};
+	_bench_state.store(BENCH_PENDING);
+
+	const hrt_abstime start = hrt_absolute_time();
+
+	while (_bench_state.load() != BENCH_DONE) {
+		if (hrt_elapsed_time(&start) > 6000000) {
+			PX4_ERR("dxl_arm bench operation timed out");
+			_bench_state.store(BENCH_IDLE);
+			return PX4_ERROR;
+		}
+
+		px4_usleep(10000);
+	}
+
+	const BenchResult result = _bench_result;
+	_bench_state.store(BENCH_IDLE);
+
+	for (uint8_t i = 0; i < 3; ++i) {
+		const BenchServoInfo &s = result.servos[i];
+
+		if (s.ok) {
+			PX4_INFO("ID %u: OK @ %ld | baud=%ld(code %u), rtd=%u (%u us), op_mode=%u, prof_acc=%lu, prof_vel=%lu, err=0x%02x",
+				 static_cast<unsigned>(s.id),
+				 static_cast<long>(s.found_baud),
+				 static_cast<long>(dxl::codeToBaud(s.baud_code)),
+				 static_cast<unsigned>(s.baud_code),
+				 static_cast<unsigned>(s.rtd),
+				 static_cast<unsigned>(s.rtd) * 2u,
+				 static_cast<unsigned>(s.op_mode),
+				 static_cast<unsigned long>(s.prof_acc),
+				 static_cast<unsigned long>(s.prof_vel),
+				 static_cast<unsigned>(s.dxl_error));
+
+		} else {
+			PX4_ERR("ID %u: NO RESPONSE", static_cast<unsigned>(s.id));
+		}
+	}
+
+	if (result.message[0] != '\0') {
+		if (result.overall_ok) {
+			PX4_INFO("%s", result.message);
+
+		} else {
+			PX4_ERR("%s", result.message);
+		}
+	}
+
+	return result.overall_ok ? PX4_OK : PX4_ERROR;
 }
 
 int DxlArm::custom_command(int argc, char *argv[])
@@ -85,6 +148,55 @@ int DxlArm::custom_command(int argc, char *argv[])
 		return PX4_OK;
 	}
 
+	if (strcmp(argv[0], "probe") == 0) {
+		int32_t target_baud = 0;
+
+		if (argc >= 2) {
+			target_baud = static_cast<int32_t>(strtol(argv[1], nullptr, 10));
+			uint8_t code = 0;
+
+			if (!dxl::baudToCode(target_baud, code)) {
+				PX4_ERR("Unsupported baud %ld (use 57600, 115200, or 1000000)",
+					static_cast<long>(target_baud));
+				return PX4_ERROR;
+			}
+		}
+
+		return instance->submitBenchOp(BENCH_OP_PROBE, target_baud, -1);
+	}
+
+	if (strcmp(argv[0], "set_baud") == 0) {
+		if (argc < 2) {
+			PX4_ERR("Usage: dxl_arm set_baud <57600|115200|1000000> [rtd 0..254]");
+			return PX4_ERROR;
+		}
+
+		const int32_t target_baud = static_cast<int32_t>(strtol(argv[1], nullptr, 10));
+		uint8_t code = 0;
+
+		if (!dxl::baudToCode(target_baud, code)) {
+			PX4_ERR("Unsupported baud %ld (use 57600, 115200, or 1000000)",
+				static_cast<long>(target_baud));
+			return PX4_ERROR;
+		}
+
+		int32_t rtd = -1;
+
+		if (argc >= 3) {
+			char *endptr = nullptr;
+			const long parsed_rtd = strtol(argv[2], &endptr, 10);
+
+			if (endptr == argv[2] || *endptr != '\0' || parsed_rtd < 0 || parsed_rtd > 254) {
+				PX4_ERR("Invalid return delay time %s (use 0..254)", argv[2]);
+				return PX4_ERROR;
+			}
+
+			rtd = static_cast<int32_t>(parsed_rtd);
+		}
+
+		return instance->submitBenchOp(BENCH_OP_SET_BAUD, target_baud, rtd);
+	}
+
 	return print_usage("unknown command");
 }
 
@@ -109,6 +221,8 @@ Feedback is published as delta_arm_state in the training joint convention. CH7 u
 	PRINT_MODULE_USAGE_COMMAND_DESCR("random", "Play the fixed 60 s trajectory once from home");
 	PRINT_MODULE_USAGE_COMMAND_DESCR("hold", "Stop the trajectory and keep the current target");
 	PRINT_MODULE_USAGE_COMMAND_DESCR("external", "Authorize external delta_arm_command inputs");
+	PRINT_MODULE_USAGE_COMMAND_DESCR("probe", "Probe servo EEPROM/profile registers [57600|115200|1000000]");
+	PRINT_MODULE_USAGE_COMMAND_DESCR("set_baud", "Bench EEPROM baud change <57600|115200|1000000> [rtd 0..254]");
 	PRINT_MODULE_USAGE_DEFAULT_COMMANDS();
 	return PX4_OK;
 }
@@ -148,6 +262,47 @@ int DxlArm::direction(uint8_t index) const
 	return index == 0 ? _param_sign1.get() : index == 1 ? _param_sign2.get() : _param_sign3.get();
 }
 
+bool DxlArm::configureBaud(int32_t baud)
+{
+	if (_fd < 0) {
+		return false;
+	}
+
+	speed_t speed;
+
+	switch (baud) {
+	case 57600: speed = B57600; break;
+	case 115200: speed = B115200; break;
+	case 1000000: speed = B1000000; break;
+	default:
+		PX4_ERR("Unsupported baud rate %ld", static_cast<long>(baud));
+		return false;
+	}
+
+	termios options{};
+
+	if (tcgetattr(_fd, &options) != 0) {
+		PX4_ERR("tcgetattr failed");
+		return false;
+	}
+
+	options.c_iflag &= ~(IGNBRK | BRKINT | PARMRK | ISTRIP | INLCR | IGNCR | ICRNL | IXON | IXOFF);
+	options.c_oflag &= ~OPOST;
+	options.c_lflag &= ~(ECHO | ECHONL | ICANON | ISIG | IEXTEN);
+	options.c_cflag &= ~(CSIZE | PARENB | CSTOPB | CRTSCTS);
+	options.c_cflag |= CS8 | CREAD | CLOCAL;
+
+	if (cfsetispeed(&options, speed) != 0 || cfsetospeed(&options, speed) != 0
+	    || tcsetattr(_fd, TCSADRAIN, &options) != 0) {
+		PX4_ERR("Failed to configure serial port baud %ld", static_cast<long>(baud));
+		return false;
+	}
+
+	tcflush(_fd, TCIOFLUSH);
+	_active_baud = baud;
+	return true;
+}
+
 bool DxlArm::openPort()
 {
 	if (!validConfiguration()) {
@@ -162,40 +317,11 @@ bool DxlArm::openPort()
 		return false;
 	}
 
-	termios options{};
-
-	if (tcgetattr(_fd, &options) != 0) {
-		PX4_ERR("tcgetattr failed");
+	if (!configureBaud(_param_baud.get())) {
 		closePort();
 		return false;
 	}
 
-	options.c_iflag &= ~(IGNBRK | BRKINT | PARMRK | ISTRIP | INLCR | IGNCR | ICRNL | IXON | IXOFF);
-	options.c_oflag &= ~OPOST;
-	options.c_lflag &= ~(ECHO | ECHONL | ICANON | ISIG | IEXTEN);
-	options.c_cflag &= ~(CSIZE | PARENB | CSTOPB | CRTSCTS);
-	options.c_cflag |= CS8 | CREAD | CLOCAL;
-
-	speed_t speed;
-
-	switch (_param_baud.get()) {
-	case 57600: speed = B57600; break;
-	case 115200: speed = B115200; break;
-	case 1000000: speed = B1000000; break;
-	default:
-		PX4_ERR("Unsupported baud rate %d", (int)_param_baud.get());
-		closePort();
-		return false;
-	}
-
-	if (cfsetispeed(&options, speed) != 0 || cfsetospeed(&options, speed) != 0
-	    || tcsetattr(_fd, TCSANOW, &options) != 0) {
-		PX4_ERR("Failed to configure serial port");
-		closePort();
-		return false;
-	}
-
-	tcflush(_fd, TCIOFLUSH);
 	return true;
 }
 
@@ -319,6 +445,391 @@ int DxlArm::exchange(const uint8_t *request, size_t request_length, dxl::StatusP
 	}
 
 	return count;
+}
+
+bool DxlArm::exchangeOne(uint8_t expected_id, const uint8_t *request, size_t request_length,
+			 dxl::StatusPacket &reply, uint32_t timeout_us)
+{
+	tcflush(_fd, TCIFLUSH);
+
+	if (!writeAll(request, request_length, timeout_us)) {
+		return false;
+	}
+
+	uint8_t buffer[128] {};
+	size_t total = 0;
+	hrt_abstime start = hrt_absolute_time();
+
+	while (hrt_elapsed_time(&start) < timeout_us && total < sizeof(buffer)) {
+		const uint64_t elapsed = hrt_elapsed_time(&start);
+		pollfd pfd{.fd = _fd, .events = POLLIN, .revents = 0};
+		const int remaining_ms = static_cast<int>((timeout_us - elapsed + 999) / 1000);
+		const int result = ::poll(&pfd, 1, remaining_ms);
+
+		if (result < 0) {
+			if (errno == EINTR) {
+				continue;
+			}
+
+			return false;
+		}
+
+		if (result == 0 || !(pfd.revents & POLLIN)) {
+			continue;
+		}
+
+		const ssize_t bytes = ::read(_fd, buffer + total, sizeof(buffer) - total);
+
+		if (bytes < 0) {
+			if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
+				continue;
+			}
+
+			return false;
+		}
+
+		if (bytes == 0) {
+			continue;
+		}
+
+		total += bytes;
+		size_t offset = 0;
+		dxl::StatusPacket parsed[3] {};
+		const size_t parsed_count = dxl::parseStatusPackets(buffer, total, parsed, 3, offset);
+
+		for (size_t i = 0; i < parsed_count; ++i) {
+			if (parsed[i].id == expected_id) {
+				reply = parsed[i];
+				return true;
+			}
+		}
+
+		if (offset > 0) {
+			memmove(buffer, buffer + offset, total - offset);
+			total -= offset;
+		}
+	}
+
+	return false;
+}
+
+bool DxlArm::readServoRegs(uint8_t id, uint16_t address, uint16_t len, uint8_t *data_out,
+			   uint8_t &dxl_error, int retries)
+{
+	if (len == 0 || len > 16 || data_out == nullptr) {
+		return false;
+	}
+
+	uint8_t request[24] {};
+	const size_t length = dxl::buildRead(id, address, len, request, sizeof(request));
+
+	if (length == 0) {
+		return false;
+	}
+
+	for (int attempt = 0; attempt < retries; ++attempt) {
+		dxl::StatusPacket reply{};
+
+		if (exchangeOne(id, request, length, reply, 30000) && reply.param_len == len) {
+			dxl_error = reply.error;
+			memcpy(data_out, reply.params, len);
+			return true;
+		}
+
+		px4_usleep(3000);
+	}
+
+	return false;
+}
+
+bool DxlArm::writeServoUint8(uint8_t id, uint16_t address, uint8_t value, uint8_t &dxl_error,
+			     bool require_reply, int retries)
+{
+	uint8_t request[24] {};
+	const size_t length = dxl::buildWriteUint8(id, address, value, request, sizeof(request));
+
+	if (length == 0) {
+		return false;
+	}
+
+	if (!require_reply) {
+		tcflush(_fd, TCIFLUSH);
+		return writeAll(request, length, 30000);
+	}
+
+	for (int attempt = 0; attempt < retries; ++attempt) {
+		dxl::StatusPacket reply{};
+
+		if (exchangeOne(id, request, length, reply, 30000)) {
+			dxl_error = reply.error;
+			return true;
+		}
+
+		px4_usleep(5000);
+	}
+
+	return false;
+}
+
+bool DxlArm::probeServo(uint8_t id, BenchServoInfo &info)
+{
+	info = BenchServoInfo{};
+	info.id = id;
+
+	uint8_t cfg[4] {};
+	uint8_t err1 = 0;
+
+	if (!readServoRegs(id, dxl::BAUD_RATE_ADDRESS, 4, cfg, err1, 2)) {
+		return false;
+	}
+
+	uint8_t prof[8] {};
+	uint8_t err2 = 0;
+	const bool prof_ok = readServoRegs(id, dxl::PROFILE_ACCELERATION_ADDRESS, 8, prof, err2, 2);
+
+	info.ok = true;
+	info.found_baud = _active_baud;
+	info.dxl_error = static_cast<uint8_t>(err1 | err2);
+	info.baud_code = cfg[0];
+	info.rtd = cfg[1];
+	info.op_mode = cfg[3];
+
+	if (prof_ok) {
+		info.prof_acc = dxl::decodeUint32(prof, 4);
+		info.prof_vel = dxl::decodeUint32(prof + 4, 4);
+	}
+
+	return true;
+}
+
+void DxlArm::executeBenchOp()
+{
+	if (_bench_state.load() != BENCH_PENDING) {
+		return;
+	}
+
+	static constexpr int32_t kCandidateBauds[3] = {57600, 115200, 1000000};
+	const int32_t saved_baud = _active_baud;
+	uint8_t ids[3];
+
+	for (uint8_t i = 0; i < 3; ++i) {
+		ids[i] = static_cast<uint8_t>(servoId(i));
+		_bench_result.servos[i].id = ids[i];
+	}
+
+	if (_bench_op == BENCH_OP_PROBE) {
+		bool all_ok = true;
+
+		if (_bench_target_baud > 0) {
+			if (configureBaud(_bench_target_baud)) {
+				px4_usleep(20000);
+
+				for (uint8_t i = 0; i < 3; ++i) {
+					all_ok &= probeServo(ids[i], _bench_result.servos[i]);
+				}
+
+			} else {
+				all_ok = false;
+			}
+
+			configureBaud(saved_baud);
+
+		} else {
+			for (uint8_t i = 0; i < 3; ++i) {
+				probeServo(ids[i], _bench_result.servos[i]);
+			}
+
+			for (int b = 0; b < 3; ++b) {
+				const int32_t baud = kCandidateBauds[b];
+
+				if (baud == saved_baud) {
+					continue;
+				}
+
+				bool any_missing = false;
+
+				for (uint8_t i = 0; i < 3; ++i) {
+					any_missing |= !_bench_result.servos[i].ok;
+				}
+
+				if (!any_missing) {
+					break;
+				}
+
+				if (configureBaud(baud)) {
+					px4_usleep(20000);
+
+					for (uint8_t i = 0; i < 3; ++i) {
+						if (!_bench_result.servos[i].ok) {
+							probeServo(ids[i], _bench_result.servos[i]);
+						}
+					}
+				}
+			}
+
+			configureBaud(saved_baud);
+
+			for (uint8_t i = 0; i < 3; ++i) {
+				all_ok &= _bench_result.servos[i].ok;
+			}
+		}
+
+		_bench_result.overall_ok = all_ok;
+		snprintf(_bench_result.message, sizeof(_bench_result.message),
+			 all_ok ? "probe complete (active baud=%ld)" : "probe incomplete: missing servo(s)",
+			 static_cast<long>(_active_baud));
+		_bench_state.store(BENCH_DONE);
+		return;
+	}
+
+	if (_bench_op == BENCH_OP_SET_BAUD) {
+		vehicle_status_s vs{};
+
+		if (_vehicle_status_sub.copy(&vs) && vs.arming_state == vehicle_status_s::ARMING_STATE_ARMED) {
+			_bench_result.overall_ok = false;
+			snprintf(_bench_result.message, sizeof(_bench_result.message),
+				 "Refused: vehicle is armed");
+			_bench_state.store(BENCH_DONE);
+			return;
+		}
+
+		const int32_t target_baud = _bench_target_baud;
+		const int32_t rtd = _bench_rtd;
+		uint8_t target_code = 0;
+
+		if (!dxl::baudToCode(target_baud, target_code)) {
+			_bench_result.overall_ok = false;
+			snprintf(_bench_result.message, sizeof(_bench_result.message),
+				 "Unsupported target baud %ld", static_cast<long>(target_baud));
+			_bench_state.store(BENCH_DONE);
+			return;
+		}
+
+		// Pre-check: locate all 3 servos before writing any EEPROM register.
+		bool found_at_old[3] {};
+		bool found_at_target[3] {};
+		bool any_old = false;
+		bool any_target = false;
+
+		for (uint8_t i = 0; i < 3; ++i) {
+			if (probeServo(ids[i], _bench_result.servos[i])) {
+				found_at_old[i] = true;
+				any_old = true;
+			}
+		}
+
+		if (target_baud != saved_baud) {
+			bool missing = false;
+
+			for (uint8_t i = 0; i < 3; ++i) {
+				missing |= !found_at_old[i];
+			}
+
+			if (missing && configureBaud(target_baud)) {
+				px4_usleep(20000);
+
+				for (uint8_t i = 0; i < 3; ++i) {
+					if (!found_at_old[i] && probeServo(ids[i], _bench_result.servos[i])) {
+						found_at_target[i] = true;
+						any_target = true;
+					}
+				}
+			}
+		}
+
+		for (uint8_t i = 0; i < 3; ++i) {
+			if (!found_at_old[i] && !found_at_target[i]) {
+				configureBaud(saved_baud);
+				_bench_result.overall_ok = false;
+				snprintf(_bench_result.message, sizeof(_bench_result.message),
+					 "Aborted before write: ID %u not found at %ld or %ld",
+					 static_cast<unsigned>(ids[i]),
+					 static_cast<long>(saved_baud),
+					 static_cast<long>(target_baud));
+				_bench_state.store(BENCH_DONE);
+				return;
+			}
+		}
+
+		// Write servos located at saved_baud.
+		if (any_old) {
+			configureBaud(saved_baud);
+			px4_usleep(20000);
+
+			for (uint8_t i = 0; i < 3; ++i) {
+				if (!found_at_old[i]) {
+					continue;
+				}
+
+				uint8_t dxl_err = 0;
+				writeServoUint8(ids[i], dxl::TORQUE_ENABLE_ADDRESS, 0, dxl_err, false, 1);
+				px4_usleep(20000);
+				_torque_ready = false;
+
+				if (rtd >= 0) {
+					writeServoUint8(ids[i], dxl::RETURN_DELAY_TIME_ADDRESS,
+							static_cast<uint8_t>(rtd), dxl_err, false, 1);
+					px4_usleep(25000);
+				}
+
+				if (target_baud != saved_baud) {
+					writeServoUint8(ids[i], dxl::BAUD_RATE_ADDRESS,
+							target_code, dxl_err, false, 1);
+					px4_usleep(30000);
+				}
+			}
+		}
+
+		configureBaud(target_baud);
+		px4_usleep(50000);
+
+		// Update RTD for servos that were already at target_baud.
+		if (any_target && rtd >= 0) {
+			for (uint8_t i = 0; i < 3; ++i) {
+				if (!found_at_target[i]) {
+					continue;
+				}
+
+				uint8_t dxl_err = 0;
+				writeServoUint8(ids[i], dxl::TORQUE_ENABLE_ADDRESS, 0, dxl_err, false, 1);
+				px4_usleep(20000);
+				_torque_ready = false;
+
+				writeServoUint8(ids[i], dxl::RETURN_DELAY_TIME_ADDRESS,
+						static_cast<uint8_t>(rtd), dxl_err, false, 1);
+				px4_usleep(25000);
+			}
+		}
+
+		// Verify all 3 servos at target_baud.
+		bool verified = true;
+
+		for (uint8_t i = 0; i < 3; ++i) {
+			BenchServoInfo &s = _bench_result.servos[i];
+			const bool ok = probeServo(ids[i], s);
+			const bool rtd_ok = (rtd < 0) || (s.rtd == static_cast<uint8_t>(rtd));
+			verified &= ok && s.dxl_error == 0 && s.baud_code == target_code && rtd_ok;
+		}
+
+		_read_errors = 0;
+		_write_errors = 0;
+		_feedback_sequence = 0;
+		_feedback_period_us = 0;
+		_last_valid_feedback = 0;
+		_feedback_valid = false;
+		_torque_ready = false;
+
+		_bench_result.overall_ok = verified;
+		snprintf(_bench_result.message, sizeof(_bench_result.message),
+			 verified ? "set_baud OK: active baud=%ld (save DXL_ARM_BAUD after testing)"
+				  : "set_baud VERIFY FAILED at active baud=%ld",
+			 static_cast<long>(_active_baud));
+		_bench_state.store(BENCH_DONE);
+		return;
+	}
+
+	_bench_result.overall_ok = false;
+	_bench_state.store(BENCH_DONE);
 }
 
 bool DxlArm::readFeedback()
@@ -654,13 +1165,20 @@ void DxlArm::run()
 	}
 
 	requestCommand(Command::DOWN);
-	PX4_INFO("Dynamixel driver running on TELEM1");
+	PX4_INFO("Dynamixel driver running on TELEM1 (baud=%ld)", static_cast<long>(_active_baud));
 
 	hrt_abstime now = hrt_absolute_time();
 	hrt_abstime next_feedback = now;
 	hrt_abstime next_status = now;
 
 	while (!should_exit()) {
+		if (_bench_state.load() == BENCH_PENDING) {
+			executeBenchOp();
+			next_feedback = hrt_absolute_time();
+			_next_command = next_feedback;
+			continue;
+		}
+
 		now = hrt_absolute_time();
 
 		if (_parameter_update_sub.updated()) {
@@ -745,7 +1263,8 @@ const char *DxlArm::stateName() const
 
 int DxlArm::print_status()
 {
-	PX4_INFO("state: %s, feedback: %s, torque: %s", stateName(), _feedback_valid ? "valid" : "invalid",
+	PX4_INFO("state: %s, baud: %ld, feedback: %s, torque: %s", stateName(),
+		 static_cast<long>(_active_baud), _feedback_valid ? "valid" : "invalid",
 		 _torque_ready ? "enabled" : "not initialized");
 	PX4_INFO("trajectory sample: %lu", (unsigned long)_random_trajectory.sampleIndex());
 	PX4_INFO("sequence: %lu, period: %lu us, read latency: %lu us", (unsigned long)_feedback_sequence,
