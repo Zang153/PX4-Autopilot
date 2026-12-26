@@ -22,6 +22,34 @@ publications:
     type: px4_msgs::msg::DxlArmStatus
     rate_limit: 10.
 
+  - topic: /fmu/out/actuator_motors
+    type: px4_msgs::msg::ActuatorMotors
+    rate_limit: 100.
+
+  - topic: /fmu/out/uav_delta_control
+    type: px4_msgs::msg::PolicyControl
+    rate_limit: 100.
+
+  - topic: /fmu/out/uav_delta_input
+    type: px4_msgs::msg::UavDeltaInput
+    rate_limit: 100.
+
+  - topic: /fmu/out/uav_delta_status
+    type: px4_msgs::msg::UavDeltaStatus
+    rate_limit: 20.
+
+  - topic: /fmu/out/raptor_control
+    type: px4_msgs::msg::PolicyControl
+    rate_limit: 100.
+
+  - topic: /fmu/out/raptor_input
+    type: px4_msgs::msg::RaptorInput
+    rate_limit: 100.
+
+  - topic: /fmu/out/raptor_status
+    type: px4_msgs::msg::RaptorStatus
+    rate_limit: 20.
+
   - topic: /fmu/out/mode_completed
     type: px4_msgs::msg::ModeCompleted
     rate_limit: 50.
