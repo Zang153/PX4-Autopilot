@@ -1017,7 +1017,7 @@ void DxlArm::updateRc(hrt_abstime timestamp)
 		_input_rc_seen = true;
 	}
 
-	if (!_input_rc_seen || timestamp - _input_rc.timestamp_last_signal >= 250000
+	if (!_input_rc_seen || timestamp - _input_rc.timestamp_last_signal >= 500000
 	    || _input_rc.rc_lost || _input_rc.rc_failsafe) {
 		invalidate(true);
 		return;
@@ -1095,10 +1095,13 @@ bool DxlArm::requestCommand(Command command)
 	}
 
 	if (command == Command::EXTERNAL) {
+		const bool was_authorized = _external_gate.authorized();
 		_external_gate.setAuthorized(true);
 		_command_mode = dxl::RcMode::UP;
 		_torque_requested = true;
-		PX4_INFO("External Delta arm command mode authorized");
+		if (!was_authorized) {
+			PX4_INFO("External Delta arm command mode authorized");
+		}
 		return true;
 	}
 
